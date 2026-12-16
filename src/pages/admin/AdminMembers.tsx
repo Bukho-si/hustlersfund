@@ -14,7 +14,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { formatDate, formatCurrency, getJoiningFeeTotal, getWeeklySubscription, getPetrolLoanMax, getPersonalLoanMax } from '@/lib/constants';
+import { formatDate, formatCurrency } from '@/lib/constants';
+import { useContributionSettings, getJoiningFeeTotal, getWeeklySubscription, getPetrolLoanMax, getPersonalLoanMax } from '@/hooks/useContributionSettings';
 import { Users, Phone, Car, Search, Shield, ShieldCheck, Eye, Loader2, X, CheckSquare, Download, Trash2, KeyRound, BellRing, MessageSquare, UserPlus } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -29,6 +30,9 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
+import { SlotTransferDialog } from '@/components/admin/SlotTransferDialog';
+import { RelinquishSlotDialog } from '@/components/admin/RelinquishSlotDialog';
+import { MemberExitDialog } from '@/components/admin/MemberExitDialog';
 
 interface Member {
   id: string;
@@ -56,6 +60,7 @@ interface MemberDetails {
 export default function AdminMembers() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { settings } = useContributionSettings();
   const [members, setMembers] = useState<Member[]>([]);
   const [filteredMembers, setFilteredMembers] = useState<Member[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -584,11 +589,11 @@ export default function AdminMembers() {
         member.membership_slots,
         member.joining_fee_paid ? 'Yes' : 'No',
         member.joining_fee_paid_total || 0,
-        getJoiningFeeTotal(member.membership_slots),
-        getWeeklySubscription(member.membership_slots),
+        getJoiningFeeTotal(member.membership_slots, settings),
+        getWeeklySubscription(member.membership_slots, settings),
         paymentsMap.get(member.user_id) || 0,
-        getPetrolLoanMax(member.membership_slots),
-        getPersonalLoanMax(member.membership_slots),
+        getPetrolLoanMax(member.membership_slots, settings),
+        getPersonalLoanMax(member.membership_slots, settings),
         formatDate(member.join_date),
         member.isAdmin ? 'Yes' : 'No'
       ]);
@@ -1091,11 +1096,11 @@ export default function AdminMembers() {
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-muted-foreground">Joining Fee</span>
                     <span className="font-medium">
-                      {formatCurrency(member.joining_fee_paid_total || 0)} / {formatCurrency(getJoiningFeeTotal(member.membership_slots))}
+                      {formatCurrency(member.joining_fee_paid_total || 0)} / {formatCurrency(getJoiningFeeTotal(member.membership_slots, settings))}
                     </span>
                   </div>
                   <Progress 
-                    value={((member.joining_fee_paid_total || 0) / getJoiningFeeTotal(member.membership_slots)) * 100} 
+                    value={((member.joining_fee_paid_total || 0) / getJoiningFeeTotal(member.membership_slots, settings)) * 100} 
                     className="h-1.5" 
                   />
                 </div>
@@ -1140,7 +1145,11 @@ export default function AdminMembers() {
                       </SelectContent>
                     </Select>
                   </div>
-                  
+
+                  <SlotTransferDialog fromMember={member} onSuccess={fetchMembers} />
+                  <RelinquishSlotDialog member={member} onSuccess={fetchMembers} />
+                  <MemberExitDialog member={member} />
+
                   <Button
                     variant="outline"
                     size="sm"
@@ -1213,19 +1222,19 @@ export default function AdminMembers() {
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               <div>
                                 <span className="text-muted-foreground">Weekly due:</span>
-                                <span className="ml-1 font-medium">{formatCurrency(getWeeklySubscription(member.membership_slots))}</span>
+                                <span className="ml-1 font-medium">{formatCurrency(getWeeklySubscription(member.membership_slots, settings))}</span>
                               </div>
                               <div>
                                 <span className="text-muted-foreground">Joining fee:</span>
-                                <span className="ml-1 font-medium">{formatCurrency(getJoiningFeeTotal(member.membership_slots))}</span>
+                                <span className="ml-1 font-medium">{formatCurrency(getJoiningFeeTotal(member.membership_slots, settings))}</span>
                               </div>
                               <div>
                                 <span className="text-muted-foreground">Petrol max:</span>
-                                <span className="ml-1 font-medium">{formatCurrency(getPetrolLoanMax(member.membership_slots))}</span>
+                                <span className="ml-1 font-medium">{formatCurrency(getPetrolLoanMax(member.membership_slots, settings))}</span>
                               </div>
                               <div>
                                 <span className="text-muted-foreground">Personal max:</span>
-                                <span className="ml-1 font-medium">{formatCurrency(getPersonalLoanMax(member.membership_slots))}</span>
+                                <span className="ml-1 font-medium">{formatCurrency(getPersonalLoanMax(member.membership_slots, settings))}</span>
                               </div>
                             </div>
                           </div>
@@ -1250,7 +1259,7 @@ export default function AdminMembers() {
                             <div className="flex justify-between py-2 border-b">
                               <span className="text-muted-foreground">Joining Fee Paid</span>
                               <span>
-                                {formatCurrency(member.joining_fee_paid_total || 0)} / {formatCurrency(getJoiningFeeTotal(member.membership_slots))}
+                                {formatCurrency(member.joining_fee_paid_total || 0)} / {formatCurrency(getJoiningFeeTotal(member.membership_slots, settings))}
                               </span>
                             </div>
                             <div className="flex justify-between py-2">

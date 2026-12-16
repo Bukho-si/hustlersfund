@@ -45,6 +45,7 @@ export default function PaymentSubmit() {
   const [currentCycleId, setCurrentCycleId] = useState<string | null>(null);
   const [loanInterest, setLoanInterest] = useState(loanInterestParam);
   const [hasExistingPayment, setHasExistingPayment] = useState(false);
+  const [weeklyAmount, setWeeklyAmount] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -69,6 +70,13 @@ export default function PaymentSubmit() {
       fetchLoanInterest();
     }
   }, [isLoanRepayment, loanInterestParam, loanId]);
+
+  // Default the editable weekly amount to the slot-based due (no hardcoded lock).
+  useEffect(() => {
+    if (!isLoanRepayment && weeklyAmount === '' && membershipSlots >= 1) {
+      setWeeklyAmount(String(getWeeklySubscription(membershipSlots, settings)));
+    }
+  }, [membershipSlots, settings, isLoanRepayment, weeklyAmount]);
 
   const checkCurrentCycle = async () => {
     const { data: cycle } = await supabase
@@ -118,8 +126,10 @@ export default function PaymentSubmit() {
 
   // Calculate totals
   const cashFeeAmount = method === 'cash_atm' ? settings.cash_atm_fee_amount : 0;
+  const slotDue = getWeeklySubscription(membershipSlots, settings);
 
   let baseAmount: number;
+  let loanRepaymentAmount = 0;
   let joiningFeeAmount: number;
   let totalAmount: number;
 
@@ -129,11 +139,14 @@ export default function PaymentSubmit() {
       : repaymentOption === 'part_payment' 
         ? (parseFloat(partAmount) || 0) 
         : loanAmount;
-    baseAmount = selectedLoanAmount;
+    loanRepaymentAmount = selectedLoanAmount;
+    baseAmount = 0;
     joiningFeeAmount = 0;
     totalAmount = selectedLoanAmount + cashFeeAmount;
   } else {
-    baseAmount = isJoiningFeeOnlyWeek ? 0 : getWeeklySubscription(membershipSlots, settings);
+    baseAmount = isJoiningFeeOnlyWeek
+      ? 0
+      : (weeklyAmount !== '' ? (parseFloat(weeklyAmount) || 0) : slotDue);
     joiningFeeAmount = getJoiningFeeRemaining(membershipSlots, joiningFeePaidTotal, settings);
     totalAmount = baseAmount + joiningFeeAmount + cashFeeAmount;
   }
@@ -209,6 +222,9 @@ export default function PaymentSubmit() {
           method: method,
           cycle_id: currentCycleId,
           base_amount: baseAmount,
+          loan_repayment_amount: loanRepaymentAmount,
+          loan_id: isLoanRepayment ? (loanId || null) : null,
+          loan_type: isLoanRepayment ? (loanType || null) : null,
           joining_fee_amount: joiningFeeAmount,
           late_fine_amount: 0,
           cash_fee_amount: cashFeeAmount,
@@ -360,7 +376,7 @@ export default function PaymentSubmit() {
                     <span className="text-muted-foreground">
                       {repaymentOption === 'interest_only' ? 'Interest payment' : repaymentOption === 'part_payment' ? 'Part payment' : 'Full settlement'}
                     </span>
-                    <span>{formatCurrency(baseAmount)}</span>
+                    <span>{formatCurrency(loanRepaymentAmount)}</span>
                   </div>
                   {method === 'cash_atm' && (
                     <div className="flex justify-between text-muted-foreground">
@@ -389,15 +405,56 @@ export default function PaymentSubmit() {
 
                 <div className="space-y-2 text-sm">
                   {!isJoiningFeeOnlyWeek && (
-                    <div className="flex justify-between">
-                      <div className="flex flex-col">
-                        <span className="text-muted-foreground">Weekly subscription</span>
+                    <>
+                      {/* Quick amount chips — editable, not locked to slot multiples */}
+                      <div className="flex flex-wrap gap-2">
+                        {[150, 300, 600].map((v) => (
+                          <Button
+                            key={v}
+                            type="button"
+                            variant={Number(weeklyAmount || slotDue) === v ? 'default' : 'outline'}
+                            size="sm"
+                            className="h-8 text-xs"
+                            onClick={() => setWeeklyAmount(String(v))}
+                          >
+                            R{v}
+                          </Button>
+                        ))}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs"
+                          onClick={() => setWeeklyAmount(String(slotDue + settings.late_fine_amount))}
+                        >
+                          Pay Arrears
+                        </Button>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label htmlFor="weeklyAmount" className="text-sm font-medium">
+                          Weekly subscription
+                        </Label>
+                        <div className="flex items-center gap-2">
+                          <span className="text-muted-foreground text-sm">R</span>
+                          <Input
+                            id="weeklyAmount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={weeklyAmount}
+                            placeholder={String(slotDue)}
+                            onChange={(e) => setWeeklyAmount(e.target.value)}
+                            className="flex-1"
+                          />
+                        </div>
                         {membershipSlots > 1 && (
-                          <span className="text-xs text-muted-foreground/70">R{settings.weekly_subscription_amount} × {membershipSlots} slots</span>
+                          <p className="text-xs text-muted-foreground/70">
+                            Suggested: R{settings.weekly_subscription_amount} × {membershipSlots} slots = {formatCurrency(slotDue)}
+                          </p>
                         )}
                       </div>
-                      <span>{formatCurrency(baseAmount)}</span>
-                    </div>
+                    </>
                   )}
                   {joiningFeeAmount > 0 && (
                     <div className="flex justify-between text-accent">

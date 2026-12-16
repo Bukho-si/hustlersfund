@@ -24,7 +24,8 @@ export type AdminModule =
   | 'roles'
   | 'settings'
   | 'contribution_settings'
-  | 'ledger';
+  | 'ledger'
+  | 'bank_reconciliation';
 
 // Which modules each role can access
 const ROLE_MODULES: Record<string, AdminModule[]> = {
@@ -35,7 +36,7 @@ const ROLE_MODULES: Record<string, AdminModule[]> = {
     'accident_events', 'accident_payments', 'accident_reports',
     'funeral_events', 'funeral_payments', 'funeral_reports',
     'petrol_loan_reports', 'personal_loan_reports',
-    'reports', 'roles', 'settings', 'contribution_settings', 'ledger',
+    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation',
   ],
   // Legacy admin role treated as super_admin
   admin: [
@@ -45,7 +46,7 @@ const ROLE_MODULES: Record<string, AdminModule[]> = {
     'accident_events', 'accident_payments', 'accident_reports',
     'funeral_events', 'funeral_payments', 'funeral_reports',
     'petrol_loan_reports', 'personal_loan_reports',
-    'reports', 'roles', 'settings', 'contribution_settings', 'ledger',
+    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation',
   ],
   // Legacy emergency_admin gets both accident and funeral
   emergency_admin: [
@@ -103,6 +104,7 @@ export const ROUTE_MODULE_MAP: Record<string, AdminModule> = {
   '/admin/settings': 'settings',
   '/admin/contribution-settings': 'contribution_settings',
   '/admin/ledger': 'ledger',
+  '/admin/bank-reconciliation': 'bank_reconciliation',
 };
 
 export function getAllowedModules(roles: AppRole[]): Set<AdminModule> {

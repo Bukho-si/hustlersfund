@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { formatCurrency, formatDate, getJoiningFeeTotal } from '@/lib/constants';
+import { formatCurrency, formatDate } from '@/lib/constants';
+import { useContributionSettings, getJoiningFeeTotal } from '@/hooks/useContributionSettings';
 import { EditPaymentDialog } from '@/components/admin/EditPaymentDialog';
 import { PaymentHistoryDialog } from '@/components/admin/PaymentHistoryDialog';
 import { VerifiedPaymentsList } from '@/components/admin/VerifiedPaymentsList';
@@ -50,6 +51,7 @@ interface PaymentWithProfile {
 export default function AdminVerify() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { settings } = useContributionSettings();
   const [payments, setPayments] = useState<PaymentWithProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export default function AdminVerify() {
         const slots = payment.profile.membership_slots || 1;
         const currentPaidTotal = payment.profile.joining_fee_paid_total || 0;
         const newPaidTotal = currentPaidTotal + Number(payment.joining_fee_amount);
-        const joiningFeeTotal = getJoiningFeeTotal(slots);
+        const joiningFeeTotal = getJoiningFeeTotal(slots, settings);
         
         await supabase
           .from('member_profiles')

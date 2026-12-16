@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { usePersonalLoanBoard } from '@/hooks/usePersonalLoanBoard';
 import { usePersonalFund } from '@/hooks/usePersonalFund';
@@ -12,7 +13,10 @@ import { PersonalBatchReview } from '@/components/personal-loans/PersonalBatchRe
 import { PersonalFundLowBanner } from '@/components/personal-loans/PersonalFundBanner';
 import { AddPetrolToPersonalDialog } from '@/components/personal-loans/AddPetrolToPersonalDialog';
 import { PersonalLoanYearEndSchedule } from '@/components/personal-loans/PersonalLoanYearEndSchedule';
-import { Loader2, DollarSign, ListChecks, Activity, CalendarDays } from 'lucide-react';
+import { AddPenaltyDialog } from '@/components/personal-loans/AddPenaltyDialog';
+import { LoanSettlementActions } from '@/components/personal-loans/LoanSettlementActions';
+import { formatCurrency } from '@/lib/constants';
+import { Loader2, DollarSign, ListChecks, Activity, CalendarDays, Gavel } from 'lucide-react';
 
 export default function AdminPersonalLoans() {
   const { user } = useAuth();
@@ -61,6 +65,7 @@ export default function AdminPersonalLoans() {
           <TabsTrigger value="batch" className="flex-1"><ListChecks className="h-3.5 w-3.5 mr-1" />Batch</TabsTrigger>
           <TabsTrigger value="activity" className="flex-1"><Activity className="h-3.5 w-3.5 mr-1" />Feed</TabsTrigger>
           <TabsTrigger value="schedule" className="flex-1"><CalendarDays className="h-3.5 w-3.5 mr-1" />Schedule</TabsTrigger>
+          <TabsTrigger value="settlement" className="flex-1"><Gavel className="h-3.5 w-3.5 mr-1" />Settle</TabsTrigger>
         </TabsList>
 
         <TabsContent value="board">
@@ -86,6 +91,42 @@ export default function AdminPersonalLoans() {
 
         <TabsContent value="schedule">
           <PersonalLoanYearEndSchedule loans={loans} />
+        </TabsContent>
+
+        <TabsContent value="settlement">
+          {columns.approved.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-sm text-muted-foreground">
+                No active loans to settle.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {columns.approved.map((loan) => (
+                <Card key={loan.id}>
+                  <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                      <p className="font-medium">{loan.profile?.full_name ?? 'Unknown member'}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Outstanding: {formatCurrency(loan.outstanding_balance)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <AddPenaltyDialog
+                        loanId={loan.id}
+                        memberUserId={loan.member_user_id}
+                        onSuccess={handleRepaymentSuccess}
+                      />
+                      <LoanSettlementActions
+                        loan={{ id: loan.id, outstanding_balance: loan.outstanding_balance }}
+                        onSuccess={handleRepaymentSuccess}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </AppLayout>

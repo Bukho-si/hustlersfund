@@ -61,6 +61,7 @@ import AdminLedger from "./pages/admin/AdminLedger";
 import AdminLoanManagement from "./pages/admin/AdminLoanManagement";
 import AdminMigrationValidation from "./pages/admin/AdminMigrationValidation";
 import AdminEmergencyEventDetail from "./pages/admin/AdminEmergencyEventDetail";
+import AdminBankReconciliation from "./pages/admin/AdminBankReconciliation";
 
 import NotFound from "./pages/NotFound";
 
@@ -129,6 +130,7 @@ const App = () => (
             <Route path="/admin/ledger" element={<AdminLedger />} />
             <Route path="/admin/loan-management" element={<AdminLoanManagement />} />
             <Route path="/admin/migration-validation" element={<AdminMigrationValidation />} />
+            <Route path="/admin/bank-reconciliation" element={<AdminBankReconciliation />} />
             <Route path="/admin/emergency-event/:eventId" element={<AdminEmergencyEventDetail />} />
             
             <Route path="*" element={<NotFound />} />

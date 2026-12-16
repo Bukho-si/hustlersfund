@@ -16,6 +16,7 @@ import { LoansReport } from '@/components/reports/LoansReport';
 import { LedgerTable } from '@/components/reports/LedgerTable';
 import { LedgerSummaryCards } from '@/components/reports/LedgerSummaryCards';
 import { LedgerExportButton } from '@/components/reports/LedgerExportButton';
+import { PotMetricsCards } from '@/components/reports/PotMetricsCards';
 import { useLedgerEntries, useMemberLedgerSummary } from '@/hooks/useFinancialLedger';
 import {
   useFinancialSummary,
@@ -82,6 +83,7 @@ export default function AdminReports() {
           <TabsTrigger value="overview" className="flex-1">Overview</TabsTrigger>
           <TabsTrigger value="subscriptions" className="flex-1">Weekly Subs</TabsTrigger>
           <TabsTrigger value="loans" className="flex-1">Loans</TabsTrigger>
+          <TabsTrigger value="pots" className="flex-1">Pots</TabsTrigger>
           <TabsTrigger value="ledger" className="flex-1">Ledger</TabsTrigger>
         </TabsList>
 
@@ -116,6 +118,11 @@ export default function AdminReports() {
         {/* Loans Tab */}
         <TabsContent value="loans">
           <LoansReport />
+        </TabsContent>
+
+        {/* Per-pot metrics Tab */}
+        <TabsContent value="pots">
+          <PotMetricsCards />
         </TabsContent>
 
         {/* Ledger Tab */}

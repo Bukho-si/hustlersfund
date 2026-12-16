@@ -229,7 +229,7 @@ export function usePersonalLoanBoard() {
 
     let query = supabase
       .from('loans')
-      .update(updates)
+      .update(updates as any)
       .eq('id', loanId);
 
     if (allowedStatuses?.length) {

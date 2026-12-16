@@ -75,7 +75,7 @@ export default function AdminLoans() {
 
     const { data, error } = await supabase
       .from('loans')
-      .update(updates)
+      .update(updates as any)
       .eq('id', loanId)
       .select('id')
       .maybeSingle();
