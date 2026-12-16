@@ -2,13 +2,16 @@
  * P0 financial verification — integration tests.
  *
  * These run against an ISOLATED Supabase database (never production). They are
- * skipped automatically when the service-role key is absent, so `npm run test`
+ * skipped automatically when the required keys are absent, so `npm run test`
  * stays green in CI.
+ *
+ * ⚠️ An isolated copy (a Remix / staging project) is required before running
+ * these for real. Never point them at the production project.
  *
  * Required environment:
  *   SUPABASE_URL                e.g. https://<ref>.supabase.co
  *   SUPABASE_SERVICE_ROLE_KEY   service_role key (setup/cleanup + direct inserts)
- *   SUPABASE_ANON_KEY           publishable/anon key (sign-in for auth tests)
+ *   SUPABASE_ANON_KEY           publishable/anon key (sign-in + signed-out client)
  *
  * Run only against a staging/test project. YEAR_END_TEST_DB_ISOLATED=true is
  * required, and the suite refuses to run when SUPABASE_URL is the app's own
@@ -35,9 +38,10 @@ const isolatedOptIn = process.env.YEAR_END_TEST_DB_ISOLATED === 'true';
 const hasService = Boolean(url && serviceKey) && isolatedOptIn && !pointsAtAppDatabase;
 const hasAuth = hasService && Boolean(anonKey);
 
-const service: SupabaseClient | null = hasService
-  ? createClient(url!, serviceKey!, { auth: { autoRefreshToken: false, persistSession: false } })
-  : null;
+const service: SupabaseClient | null =
+  url && serviceKey
+    ? createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } })
+    : null;
 
 const TEST_PASSWORD = 'p0-test-password-1234';
 
@@ -45,7 +49,7 @@ interface TestActor {
   userId: string;
   email: string;
   role: string | null;
-  authed: SupabaseClient | null;
+  authed: SupabaseClient;
 }
 
 const createdActors: TestActor[] = [];
@@ -73,19 +77,13 @@ async function makeActor(role: string | null, contributionBalance = 0): Promise<
     await service.from('user_roles').insert({ user_id: userId, role });
   }
 
-  let authed: SupabaseClient | null = null;
-  if (hasAuth) {
-    const anon = createClient(url!, anonKey!, { auth: { persistSession: false } });
-    const { data: sess, error: signErr } = await anon.auth.signInWithPassword({
-      email,
-      password: TEST_PASSWORD,
-    });
-    if (signErr) throw signErr;
-    authed = createClient(url!, anonKey!, {
-      global: { headers: { Authorization: `Bearer ${sess.session.access_token}` } },
-      auth: { persistSession: false },
-    });
-  }
+  const anon = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const { data: sess, error: signErr } = await anon.auth.signInWithPassword({ email, password: TEST_PASSWORD });
+  if (signErr) throw signErr;
+  const authed = createClient(url!, anonKey!, {
+    global: { headers: { Authorization: `Bearer ${sess.session.access_token}` } },
+    auth: { persistSession: false },
+  });
 
   const actor = { userId, email, role, authed };
   createdActors.push(actor);
@@ -117,12 +115,25 @@ async function makeLoan(
   return data.id;
 }
 
+async function loanIdsFor(userId: string): Promise<string[]> {
+  if (!service) return [];
+  const { data } = await service.from('loans').select('id').eq('member_user_id', userId);
+  return (data ?? []).map((l) => l.id);
+}
+
+async function safe(p: PromiseLike<unknown>): Promise<void> {
+  try {
+    await p;
+  } catch {
+    // best-effort cleanup; ignore individual delete failures
+  }
+}
+
 async function cleanupActors() {
   if (!service) return;
   for (const actor of createdActors) {
     const uid = actor.userId;
     const loanIds = await loanIdsFor(uid);
-    // child rows first, then wallets/profiles/roles, then the auth user.
     await safe(service.from('loan_repayments').delete().in('loan_id', loanIds));
     await safe(service.from('loan_penalties').delete().eq('member_user_id', uid));
     await safe(service.from('personal_loan_schedule').delete().eq('member_user_id', uid));
@@ -136,35 +147,46 @@ async function cleanupActors() {
   }
 }
 
-async function safe(p: PromiseLike<unknown>): Promise<void> {
-  try {
-    await p;
-  } catch {
-    // best-effort cleanup; ignore individual delete failures
+// Loan funds are mutated by approval/repayment triggers; capture and restore
+// them so a run does not leak fund balance changes.
+interface FundSnapshot {
+  table: 'personal_loan_fund' | 'petrol_fund';
+  id: string;
+  balance: number;
+}
+const fundSnapshots: FundSnapshot[] = [];
+
+async function captureFunds() {
+  if (!service) return;
+  for (const table of ['personal_loan_fund', 'petrol_fund'] as const) {
+    const { data } = await service.from(table).select('id, current_balance').limit(1).maybeSingle();
+    if (data) fundSnapshots.push({ table, id: data.id, balance: Number(data.current_balance) });
   }
 }
 
-async function loanIdsFor(userId: string): Promise<string[]> {
-  if (!service) return [];
-  const { data } = await service.from('loans').select('id').eq('member_user_id', userId);
-  return (data ?? []).map((l) => l.id);
+async function restoreFunds() {
+  if (!service) return;
+  for (const snap of fundSnapshots) {
+    await safe(service.from(snap.table).update({ current_balance: snap.balance }).eq('id', snap.id));
+  }
 }
 
-describe.skipIf(!hasService)('year-end settlement — P0 financial verification', () => {
+describe.skipIf(!hasAuth)('year-end settlement — P0 financial verification', () => {
   let admin: TestActor;
-  let member: TestActor;
 
   beforeAll(async () => {
     admin = await makeActor('super_admin', 0);
-    member = await makeActor(null, 1000);
+    await captureFunds();
   });
 
   afterAll(async () => {
     await cleanupActors();
+    await restoreFunds();
   });
 
   describe('repayment allocation (split_loan_repayment_amount)', () => {
     it('part payment allocates to principal first', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
       const { data, error } = await service!.from('loan_repayments').insert({
         loan_id: loanId,
@@ -182,6 +204,7 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
     });
 
     it('interest-only payment allocates interest, then penalties, then principal', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
       await service!.from('loan_penalties').insert({
         loan_id: loanId, member_user_id: member.userId, amount: 100, reason: 'P0 test penalty', created_by: admin.userId,
@@ -203,6 +226,7 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
     });
 
     it('full payment closes the loan', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
       const { error } = await service!.from('loan_repayments').insert({
         loan_id: loanId,
@@ -218,6 +242,7 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
     });
 
     it('overpayment is rejected with no orphaned rows', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
       const { error } = await service!.from('loan_repayments').insert({
         loan_id: loanId,
@@ -235,6 +260,7 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
 
   describe('duplicate payment-verification prevention', () => {
     it('rejects two repayments for the same verified payment', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
       const paymentId = randomUUID();
       const first = await service!.from('loan_repayments').insert({
@@ -252,6 +278,7 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
 
   describe('savings offset is non-cash', () => {
     it('reduces loan and savings without increasing loan-fund cash', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
       const { error } = await service!.from('loan_repayments').insert({
         loan_id: loanId, amount: 400, recorded_by: admin.userId,
@@ -270,9 +297,9 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
 
   describe('Rule A — settle_loan_from_savings', () => {
     it('offsets savings, waives interest, and forfeits profit share', async () => {
-      // member has R1000 savings; loan principal R2000 outstanding (interest R300).
+      const member = await makeActor(null, 1000);
       const loanId = await makeLoan(member.userId, 'personal');
-      const { data, error } = await admin.authed!.rpc('settle_loan_from_savings', { _loan_id: loanId });
+      const { data, error } = await admin.authed.rpc('settle_loan_from_savings', { _loan_id: loanId });
       expect(error).toBeNull();
       expect(data.profit_share_forfeited).toBe(true);
       expect(Number(data.savings_offset)).toBe(1000);
@@ -284,38 +311,43 @@ describe.skipIf(!hasService)('year-end settlement — P0 financial verification'
   });
 
   describe('Rule B — write_off_loan', () => {
-    it('writes off unrecovered principal and evicts the member', async () => {
+    it('writes off the full unrecovered principal and evicts a total defaulter', async () => {
+      // Total defaulter: no savings to consume.
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
-      const { data, error } = await admin.authed!.rpc('write_off_loan', { _loan_id: loanId, _reason: 'P0 test write-off' });
+      const { data, error } = await admin.authed.rpc('write_off_loan', { _loan_id: loanId, _reason: 'P0 test write-off' });
       expect(error).toBeNull();
-      expect(Number(data.written_off)).toBe(1000);
+      expect(Number(data.savings_consumed)).toBe(0);
+      expect(Number(data.written_off)).toBe(2000);
       expect(data.member_evicted).toBe(true);
 
       const { data: loan } = await service!.from('loans').select('status, write_off_amount').eq('id', loanId).single();
       expect(loan.status).toBe('repaid');
-      expect(Number(loan.write_off_amount)).toBe(1000);
+      expect(Number(loan.write_off_amount)).toBe(2000);
     });
   });
 
   describe('authorisation rejection', () => {
-    it('anonymous call is rejected', async () => {
+    it('a signed-out (anonymous) client is rejected', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
-      // service client has auth.uid() = null → committee check must reject
-      const { error } = await service!.rpc('settle_loan_from_savings', { _loan_id: loanId });
+      const anon = createClient(url!, anonKey!, { auth: { persistSession: false } });
+      const { error } = await anon.rpc('settle_loan_from_savings', { _loan_id: loanId });
       expect(error).not.toBeNull();
     });
 
-    it('ordinary member is rejected', async () => {
+    it('an ordinary member is rejected', async () => {
+      const member = await makeActor(null, 0);
       const loanId = await makeLoan(member.userId, 'personal');
-      const { error } = await member.authed!.rpc('settle_loan_from_savings', { _loan_id: loanId });
+      const { error } = await member.authed.rpc('settle_loan_from_savings', { _loan_id: loanId });
       expect(error).not.toBeNull();
     });
 
-    it('wrong loan-type admin is rejected', async () => {
+    it('a wrong loan-type admin is rejected', async () => {
+      const member = await makeActor(null, 0);
       const petrolAdmin = await makeActor('petrol_loan_admin', 0);
-      // personal loan, but petrol_loan_admin is not allowed to manage personal loans
       const loanId = await makeLoan(member.userId, 'personal');
-      const { error } = await petrolAdmin.authed!.rpc('settle_loan_from_savings', { _loan_id: loanId });
+      const { error } = await petrolAdmin.authed.rpc('settle_loan_from_savings', { _loan_id: loanId });
       expect(error).not.toBeNull();
     });
   });
