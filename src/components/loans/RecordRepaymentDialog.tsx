@@ -78,6 +78,7 @@ export function RecordRepaymentDialog({
           loan_id: loanId,
           amount: repaymentAmount,
           recorded_by: userId,
+          repayment_type: repaymentType,
         });
 
       if (repaymentError) throw repaymentError;

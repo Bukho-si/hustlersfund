@@ -8,7 +8,6 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, PiggyBank, Trash2 } from 'lucide-react';
 
@@ -28,7 +27,6 @@ interface Props {
  *  - Rule B: write the loan off as bad debt (evicts the member).
  */
 export function LoanSettlementActions({ loan, onSuccess }: Props) {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [confirmRuleA, setConfirmRuleA] = useState(false);
   const [confirmRuleB, setConfirmRuleB] = useState(false);
@@ -36,7 +34,6 @@ export function LoanSettlementActions({ loan, onSuccess }: Props) {
   const [processing, setProcessing] = useState(false);
 
   const run = async (fn: () => Promise<void>) => {
-    if (!user) return;
     setProcessing(true);
     try {
       await fn();
@@ -56,7 +53,6 @@ export function LoanSettlementActions({ loan, onSuccess }: Props) {
     run(async () => {
       const { error } = await supabase.rpc('settle_loan_from_savings', {
         _loan_id: loan.id,
-        _admin_id: user!.id,
       });
       if (error) throw error;
     });
@@ -69,7 +65,6 @@ export function LoanSettlementActions({ loan, onSuccess }: Props) {
       }
       const { error } = await supabase.rpc('write_off_loan', {
         _loan_id: loan.id,
-        _admin_id: user!.id,
         _reason: writeOffReason.trim(),
       });
       if (error) throw error;
@@ -103,8 +98,9 @@ export function LoanSettlementActions({ loan, onSuccess }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>Rule A — Settle from savings</AlertDialogTitle>
             <AlertDialogDescription>
-              Deduct the outstanding principal (R{Number(loan.outstanding_balance || 0).toFixed(2)}) from this
-              member's verified savings, waive all interest, and forfeit their annual profit share.
+              Current total balance: R{Number(loan.outstanding_balance || 0).toFixed(2)}. The system calculates
+              outstanding principal, offsets verified savings against it, waives unpaid interest and penalties,
+              and forfeits the member's annual profit share.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -8,7 +8,6 @@ import {
   DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Gavel } from 'lucide-react';
 
@@ -19,14 +18,9 @@ interface Props {
 }
 
 /**
- * Manual loan penalty (Rule: human committee applies a Rand penalty with a
- * mandatory logged reason — no automated compounding).
- *
- * TODO(phase-2): back this with a dedicated `apply_loan_penalty` RPC instead of
- * a direct loan update + audit write.
+ * Atomic committee penalty with a mandatory reason and member-visible audit record.
  */
-export function AddPenaltyDialog({ loanId, memberUserId, onSuccess }: Props) {
-  const { user } = useAuth();
+export function AddPenaltyDialog({ loanId, onSuccess }: Props) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState('');
@@ -35,7 +29,7 @@ export function AddPenaltyDialog({ loanId, memberUserId, onSuccess }: Props) {
 
   const handleSubmit = async () => {
     const value = parseFloat(amount);
-    if (!user || !value || value <= 0) {
+    if (!value || value <= 0) {
       toast({ title: 'Enter a valid amount', variant: 'destructive' });
       return;
     }
@@ -46,32 +40,13 @@ export function AddPenaltyDialog({ loanId, memberUserId, onSuccess }: Props) {
 
     setIsSubmitting(true);
     try {
-      // Increase the loan outstanding by the penalty.
-      const { data: loan } = await supabase
-        .from('loans')
-        .select('outstanding_balance, total_repayable')
-        .eq('id', loanId)
-        .maybeSingle();
-
-      if (!loan) throw new Error('Loan not found');
-
-      const { error } = await supabase
-        .from('loans')
-        .update({
-          outstanding_balance: Number(loan.outstanding_balance || 0) + value,
-          total_repayable: Number(loan.total_repayable || 0) + value,
-        })
-        .eq('id', loanId);
+      const { error } = await supabase.rpc('apply_loan_penalty', {
+        _loan_id: loanId,
+        _amount: value,
+        _reason: reason.trim(),
+      });
 
       if (error) throw error;
-
-      await supabase.from('audit_log').insert({
-        actor_user_id: user.id,
-        action: 'LOAN_PENALTY_APPLIED',
-        entity_type: 'loan',
-        entity_id: loanId,
-        metadata_json: { amount: value, reason: reason.trim(), member_user_id: memberUserId },
-      });
 
       toast({ title: 'Penalty applied', description: `R${value.toFixed(2)} penalty logged` });
       setOpen(false);

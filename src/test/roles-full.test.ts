@@ -46,15 +46,15 @@ describe('Role-based access control — Full role matrix', () => {
   describe('petrol_loan_admin', () => {
     const roles: AppRole[] = ['petrol_loan_admin'];
 
-    it('can only access petrol loan modules', () => {
+    it('can only access petrol loan modules and the shared dashboard', () => {
       const allowed = getAllowedModules(roles);
-      expect(allowed.size).toBe(2);
+      expect(allowed.size).toBe(3);
       expect(allowed.has('petrol_loans')).toBe(true);
       expect(allowed.has('petrol_loan_reports')).toBe(true);
     });
 
     it('cannot access other modules', () => {
-      expect(canAccessModule(roles, 'dashboard')).toBe(false);
+      expect(canAccessModule(roles, 'dashboard')).toBe(true);
       expect(canAccessModule(roles, 'members')).toBe(false);
       expect(canAccessModule(roles, 'personal_loans')).toBe(false);
       expect(canAccessModule(roles, 'emergency_events')).toBe(false);
@@ -81,9 +81,9 @@ describe('Role-based access control — Full role matrix', () => {
   describe('personal_loan_admin', () => {
     const roles: AppRole[] = ['personal_loan_admin'];
 
-    it('can only access personal loan modules', () => {
+    it('can only access personal loan modules and the shared dashboard', () => {
       const allowed = getAllowedModules(roles);
-      expect(allowed.size).toBe(2);
+      expect(allowed.size).toBe(3);
       expect(allowed.has('personal_loans')).toBe(true);
       expect(allowed.has('personal_loan_reports')).toBe(true);
     });
@@ -107,7 +107,7 @@ describe('Role-based access control — Full role matrix', () => {
 
     it('can only access accident modules', () => {
       const allowed = getAllowedModules(roles);
-      expect(allowed.size).toBe(3);
+      expect(allowed.size).toBe(4);
       expect(allowed.has('accident_events')).toBe(true);
       expect(allowed.has('accident_payments')).toBe(true);
       expect(allowed.has('accident_reports')).toBe(true);
@@ -132,7 +132,7 @@ describe('Role-based access control — Full role matrix', () => {
 
     it('can only access funeral modules', () => {
       const allowed = getAllowedModules(roles);
-      expect(allowed.size).toBe(3);
+      expect(allowed.size).toBe(4);
       expect(allowed.has('funeral_events')).toBe(true);
       expect(allowed.has('funeral_payments')).toBe(true);
       expect(allowed.has('funeral_reports')).toBe(true);
@@ -147,7 +147,7 @@ describe('Role-based access control — Full role matrix', () => {
     it('cannot access loan or general modules', () => {
       expect(canAccessModule(roles, 'petrol_loans')).toBe(false);
       expect(canAccessModule(roles, 'personal_loans')).toBe(false);
-      expect(canAccessModule(roles, 'dashboard')).toBe(false);
+      expect(canAccessModule(roles, 'dashboard')).toBe(true);
     });
   });
 

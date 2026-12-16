@@ -19,6 +19,10 @@ export interface PotMetrics {
   interestCollected: number;
   interestCollectedPetrol: number;
   interestCollectedPersonal: number;
+  penaltiesCollected: number;
+  penaltiesCollectedPetrol: number;
+  penaltiesCollectedPersonal: number;
+  savingsOffsets: number;
   outstanding: number;
   outstandingPetrol: number;
   outstandingPersonal: number;
@@ -33,7 +37,7 @@ export function usePotMetrics() {
       const [paymentsRes, loansRes, repaymentsRes] = await Promise.all([
         supabase.from('payments').select('base_amount').eq('status', 'verified'),
         supabase.from('loans').select('id, type, amount, interest_amount, outstanding_balance').in('status', LOAN_STATUSES),
-        supabase.from('loan_repayments').select('amount, interest_amount, principal_amount, loans(type)'),
+        supabase.from('loan_repayments').select('amount, interest_amount, principal_amount, penalty_amount, source, loans(type)'),
       ]);
 
       if (paymentsRes.error) throw paymentsRes.error;
@@ -69,18 +73,33 @@ export function usePotMetrics() {
       const repayments = repaymentsRes.data ?? [];
       let totalCollected = 0, totalCollectedPetrol = 0, totalCollectedPersonal = 0;
       let interestCollected = 0, interestCollectedPetrol = 0, interestCollectedPersonal = 0;
+      let penaltiesCollected = 0, penaltiesCollectedPetrol = 0, penaltiesCollectedPersonal = 0;
+      let savingsOffsets = 0;
 
       for (const r of repayments) {
         const loanType = (r.loans as { type?: string } | null)?.type;
         const isPetrol = loanType === 'petrol';
-        totalCollected += Number(r.amount || 0);
-        interestCollected += Number(r.interest_amount || 0);
+        const isCashReceipt = r.source !== 'savings_offset';
+        const amount = Number(r.amount || 0);
+        const interest = Number(r.interest_amount || 0);
+        const penalty = Number(r.penalty_amount || 0);
+
+        if (!isCashReceipt) {
+          savingsOffsets += amount;
+          continue;
+        }
+
+        totalCollected += amount;
+        interestCollected += interest;
+        penaltiesCollected += penalty;
         if (isPetrol) {
-          totalCollectedPetrol += Number(r.amount || 0);
-          interestCollectedPetrol += Number(r.interest_amount || 0);
+          totalCollectedPetrol += amount;
+          interestCollectedPetrol += interest;
+          penaltiesCollectedPetrol += penalty;
         } else {
-          totalCollectedPersonal += Number(r.amount || 0);
-          interestCollectedPersonal += Number(r.interest_amount || 0);
+          totalCollectedPersonal += amount;
+          interestCollectedPersonal += interest;
+          penaltiesCollectedPersonal += penalty;
         }
       }
 
@@ -90,6 +109,8 @@ export function usePotMetrics() {
         totalCollected, totalCollectedPetrol, totalCollectedPersonal,
         interestExpected, interestExpectedPetrol, interestExpectedPersonal,
         interestCollected, interestCollectedPetrol, interestCollectedPersonal,
+        penaltiesCollected, penaltiesCollectedPetrol, penaltiesCollectedPersonal,
+        savingsOffsets,
         outstanding, outstandingPetrol, outstandingPersonal,
       };
     },

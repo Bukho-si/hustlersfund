@@ -22,6 +22,20 @@
       "when": 1797412450332,
       "tag": "0002_correct_loan_cap_review_warning",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797431967930,
+      "tag": "0003_activate_safe_year_end_settlement",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797432143385,
+      "tag": "0004_tighten_year_end_role_access",
+      "breakpoints": true
     }
   ]
 }

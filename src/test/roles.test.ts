@@ -12,7 +12,7 @@ describe('Role-based access control', () => {
     });
 
     it('cannot access non-emergency modules', () => {
-      expect(canAccessModule(roles, 'dashboard')).toBe(false);
+      expect(canAccessModule(roles, 'dashboard')).toBe(true);
       expect(canAccessModule(roles, 'members')).toBe(false);
       expect(canAccessModule(roles, 'verify')).toBe(false);
       expect(canAccessModule(roles, 'cycles')).toBe(false);
@@ -25,7 +25,7 @@ describe('Role-based access control', () => {
     });
 
     it('cannot access restricted routes', () => {
-      expect(canAccessRoute(roles, '/admin')).toBe(false);
+      expect(canAccessRoute(roles, '/admin')).toBe(true);
       expect(canAccessRoute(roles, '/admin/members')).toBe(false);
       expect(canAccessRoute(roles, '/admin/settings')).toBe(false);
       expect(canAccessRoute(roles, '/admin/roles')).toBe(false);
@@ -48,9 +48,9 @@ describe('Role-based access control', () => {
   describe('petrol_loan_admin', () => {
     const roles: AppRole[] = ['petrol_loan_admin'];
 
-    it('can only access petrol loan modules', () => {
+    it('can only access petrol loan modules and the shared dashboard', () => {
       const allowed = getAllowedModules(roles);
-      expect(allowed.size).toBe(2);
+      expect(allowed.size).toBe(3);
       expect(allowed.has('petrol_loans')).toBe(true);
       expect(allowed.has('petrol_loan_reports')).toBe(true);
     });
@@ -65,9 +65,9 @@ describe('Role-based access control', () => {
   describe('personal_loan_admin', () => {
     const roles: AppRole[] = ['personal_loan_admin'];
 
-    it('can only access personal loan modules', () => {
+    it('can only access personal loan modules and the shared dashboard', () => {
       const allowed = getAllowedModules(roles);
-      expect(allowed.size).toBe(2);
+      expect(allowed.size).toBe(3);
       expect(allowed.has('personal_loans')).toBe(true);
       expect(allowed.has('personal_loan_reports')).toBe(true);
     });

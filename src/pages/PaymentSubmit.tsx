@@ -225,6 +225,7 @@ export default function PaymentSubmit() {
           loan_repayment_amount: loanRepaymentAmount,
           loan_id: isLoanRepayment ? (loanId || null) : null,
           loan_type: isLoanRepayment ? (loanType || null) : null,
+          loan_repayment_type: isLoanRepayment ? repaymentOption : null,
           joining_fee_amount: joiningFeeAmount,
           late_fine_amount: 0,
           cash_fee_amount: cashFeeAmount,
@@ -303,7 +304,7 @@ export default function PaymentSubmit() {
                   <Banknote className="h-5 w-5 text-warning" />
                   <div>
                     <p className="font-medium">Cash / ATM Deposit</p>
-                    <p className="text-xs text-muted-foreground">+R10 processing fee</p>
+                    <p className="text-xs text-muted-foreground">+{formatCurrency(settings.cash_atm_fee_amount)} processing fee</p>
                   </div>
                 </Label>
               </div>
@@ -408,7 +409,7 @@ export default function PaymentSubmit() {
                     <>
                       {/* Quick amount chips — editable, not locked to slot multiples */}
                       <div className="flex flex-wrap gap-2">
-                        {[150, 300, 600].map((v) => (
+                        {[settings.weekly_subscription_amount, settings.weekly_subscription_amount * 2, settings.weekly_subscription_amount * 4].map((v) => (
                           <Button
                             key={v}
                             type="button"

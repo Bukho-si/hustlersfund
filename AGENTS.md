@@ -1,0 +1,8 @@
+# Engineering Rules
+
+- Year-end financial mutations use protected database functions and `auth.uid()`; never accept a client-supplied admin identity.
+- Fund-wide governance requires main admin roles; loan mutations additionally require the matching loan-type admin role.
+- Keep cash loan receipts (`payment_verification`, `admin_record`) separate from non-cash `savings_offset` entries in every report.
+- Preserve principal, interest and penalty allocations; unpaid or waived interest is never realised income.
+- Pending slot transfers have no financial effect until an atomic, dual-approved database function completes them.
+- `deeptask.md` tracks year-end implementation status; `docs/YEAR_END_SETTLEMENT.md` records the business rules.

@@ -1,0 +1,239 @@
+# DEEP TASK — Year-End Settlement & Reconciliation
+
+**Project:** Hustlers Fund / Dabu  
+**Updated:** 16 December 2026  
+**Policy reference:** `docs/YEAR_END_SETTLEMENT.md`  
+**Safe migrations:** `drizzle/migrations/0003_activate_safe_year_end_settlement.sql` and `drizzle/migrations/0004_tighten_year_end_role_access.sql`
+
+This is the ordered implementation and verification handover. It distinguishes working foundations from unfinished workflows. Do not treat a visible dialog as proof that its financial workflow is complete.
+
+---
+
+## 0. Production safety
+
+- Do not run Rule A, Rule B, slot transfers or payouts against real members for a demonstration.
+- Use an isolated Remix/staging database or purpose-created test records with a rollback-capable test harness.
+- Do not manually rewrite historical balances. Produce a variance report and obtain Bukhosi's approval first.
+- Do not run the older Phase 1 SQL manually after the safe migration; the safe migration contains the authoritative function definitions.
+- Keep Emergency parked until the committee makes a separate decision.
+
+---
+
+## 1. Activated foundation
+
+### Database
+
+- [x] Added flexible payment routing fields on `payments`.
+- [x] Added `principal_amount`, `interest_amount`, `penalty_amount`, `repayment_type`, `source` and `payment_id` on `loan_repayments`.
+- [x] Prevented duplicate repayment posting for the same verified payment.
+- [x] Added profit-share eligibility and bad-debt fields.
+- [x] Added member-visible `loan_penalties` with waiver history.
+- [x] Added pending `slot_transfers` and `bank_reconciliations` with grants and RLS.
+- [x] Disabled `apply-monthly-interest-daily` and neutralised the compounding function.
+- [x] Added central repayment allocation before insert.
+- [x] Verified loan payments now create a loan repayment, recalculate the loan and update the wallet/fund through existing triggers.
+- [x] Late fees and cash fees no longer inflate `contribution_balance`.
+- [x] Savings offsets reduce loan balances without adding cash to loan funds.
+
+### Protected committee functions
+
+- [x] `apply_loan_penalty(loan_id, amount, reason)`
+- [x] `settle_loan_from_savings(loan_id)` — Rule A
+- [x] `write_off_loan(loan_id, reason)` — Rule B
+- [x] `relinquish_member_slots(member_profile_id, slots_to_drop)`
+- [x] `record_bank_charge(org_id, amount, reason, reference)`
+- [x] `reconcile_deposit(org_id, entry_id, net_amount, charges_amount)`
+
+Each function checks the signed-in session; anonymous execution is revoked. Main fund admins control governance and bank entries, while loan actions also require the matching personal/petrol loan administrator role. The client no longer supplies an admin identity.
+
+### Frontend
+
+- [x] Subscription amount is editable; quick amounts use configured settings.
+- [x] Loan-payment submissions retain their repayment type.
+- [x] Admin manual repayments submit their repayment type for database allocation.
+- [x] Add Penalty uses the atomic function rather than a loan update plus optional audit insert.
+- [x] Rule A and Rule B use protected functions.
+- [x] Slot relinquishment uses an atomic function with audit logging.
+- [x] Bank-charge entries load through TanStack Query and require a reason.
+- [x] Exit preview separates joining fees from savings and labels penalties as included in loan balances.
+- [x] Pot metrics distinguish cash receipts, savings offsets, interest and penalties.
+
+---
+
+## 2. P0 — verification before production use
+
+### 2.1 Repayment verification matrix
+
+Use test loans covering personal and petrol types.
+
+| Case | Expected result |
+|---|---|
+| Part payment below principal | Principal portion increases; outstanding falls exactly once. |
+| Interest-only payment | Interest is allocated first, then active penalties, then any remainder to principal. |
+| Payment above remaining principal but below total balance | Principal is capped; remainder goes to interest/penalties. |
+| Full payment | Outstanding becomes zero and status becomes repaid. |
+| Overpayment | Entire verification/insert fails; no wallet or fund entry remains. |
+| Same payment verified twice | Duplicate posting is prevented. |
+| Savings offset | Loan and savings fall; loan-fund cash and bank receipts do not increase. |
+| Cash/ATM fee | Fee is audited; subscription savings increase only by `base_amount`. |
+
+Check all related tables after each case: `payments`, `loan_repayments`, `loans`, `personal_loan_schedule`, `wallet_transactions`, `member_wallets`, and the relevant loan-fund table.
+
+### 2.2 Rule A acceptance
+
+Example: principal R2,000; principal repaid R500; interest/penalties R450; savings R900.
+
+- Principal remaining: R1,500.
+- Savings offset: R900.
+- Carried principal: R600.
+- Waived interest/penalties: R450.
+- Member profit eligibility: false.
+- Cash received from the offset: R0.
+- Audit actor: signed-in official.
+
+Repeat with savings greater than principal; the loan must close with no negative savings.
+
+### 2.3 Rule B acceptance
+
+- Mandatory reason enforced.
+- Savings are consumed only up to principal.
+- `write_off_amount` equals unrecovered principal, not waived interest.
+- Loan closes, member exits and profit eligibility becomes false.
+- Wallet loan balance does not retain the written-off amount.
+- Audit record contains all inputs and results.
+
+### 2.4 Historical data review
+
+- [ ] Review historical repayments initially backfilled as principal, especially slips marked interest-only.
+- [ ] Reconcile the previously flagged settled loans with non-zero legacy balances.
+- [ ] Export proposed corrections before applying them.
+- [ ] Obtain committee approval per member; never silently reclassify history.
+
+### 2.5 Browser and permission checks
+
+- [ ] Signed-out and ordinary-member sessions cannot execute committee functions.
+- [ ] Authorised admins can open every new screen without runtime errors.
+- [ ] Members can read only their own penalties.
+- [ ] Mobile layouts at 390px do not hide confirmation text or mandatory fields.
+
+---
+
+## 3. P1 — complete the financial workflows
+
+### 3.1 Slot-transfer approval
+
+Current UI creates a pending request only.
+
+Build one protected approval function that:
+
+1. Locks the transfer and both member profiles/wallets.
+2. Confirms pending status and sufficient slots/savings.
+3. Requires distinct Chairman and Treasurer approvals.
+4. Recalculates pro-rata value on the server.
+5. Moves savings equity atomically.
+6. Updates both slot counts and future obligations only.
+7. Marks the transfer approved once and writes an immutable audit entry.
+8. Prevents self-transfer, double approval and negative balances.
+
+Add pending/approved/rejected views and a rejection reason.
+
+### 3.2 Persisted exit sign-off
+
+Current exit dialog is a draft preview/download.
+
+- [ ] Add exit-settlement records with a reproducible statement snapshot.
+- [ ] Record member/representative and official acknowledgements.
+- [ ] Generate a reference-numbered PDF with signature blocks.
+- [ ] Lock the signed version; corrections require a new version, not an overwrite.
+- [ ] Link any refund or acknowledgement-of-debt to the final settlement.
+
+### 3.3 Profit preview and distribution
+
+No production distribution function is activated yet.
+
+- [ ] Calculate slot-cycles actually funded across cycles.
+- [ ] Build the pool from realised interest/penalties and approved income/expenses only.
+- [ ] Exclude waived/unpaid interest and savings offsets from cash income.
+- [ ] Show eligible and excluded members with reasons.
+- [ ] Show rounding allocations and total payout before approval.
+- [ ] Require committee approval and persist each payout separately.
+- [ ] Reset seasonal eligibility deliberately at the new-season opening; do not erase prior-season history.
+
+### 3.4 Bank statement workflow
+
+- [ ] CSV parser with bank-specific mapping and validation.
+- [ ] Duplicate-file and duplicate-line detection.
+- [ ] Side-by-side suggested matching to verified payments.
+- [ ] Gross/net/charge reconciliation with visible variances.
+- [ ] Bank-interest entry type, separate from bank charges.
+- [ ] Reversals, unidentified deposits and dispute states.
+- [ ] Bulk deposits allocated to multiple members.
+- [ ] Cash-on-hand versus bank tracking.
+- [ ] Immutable reconciliation report export.
+
+### 3.5 Bad-debt recovery
+
+- [ ] Recovery committee assignments and permissions.
+- [ ] Collections linked to original write-offs.
+- [ ] Recovery-in-transit balance until remitted to the main account.
+- [ ] Recovered-bad-debt reporting separate from subscriptions.
+- [ ] Member recovery statement and committee audit feed.
+
+---
+
+## 4. P1 — reports and statements
+
+Audit every query that currently sums `loan_repayments.amount` without considering `source` or allocation fields.
+
+- [ ] Separate actual cash collected from non-cash savings offsets.
+- [ ] Show principal, interest and penalties collected independently.
+- [ ] Show bad-debt principal separately from waived interest/penalties.
+- [ ] Update member statements to list penalties and waiver reasons.
+- [ ] Reconcile dashboard, admin reports, CSV/Excel/PDF exports and MCP reads to the same definitions.
+- [ ] Keep bank balance, loan-fund cash and member-wallet liabilities as distinct figures.
+
+Required control equations:
+
+`Cash loan receipts = payment_verification + admin_record repayments`
+
+`Savings offsets = savings_offset repayments (non-cash)`
+
+`Outstanding = principal remaining + interest remaining + active penalties remaining`
+
+`Net bank receipt = gross deposit − bank charge`
+
+---
+
+## 5. P2 — accounting and multi-tenant readiness
+
+### Double-entry phase
+
+Introduce posted journal entries for bank, savings liability, loan-principal receivable, interest income, penalty income, bank charges, bad-debt expense, recovered bad debt and suspense. Keep the current operational tables as subledgers and reconcile them to journal totals.
+
+### Multi-tenant phase
+
+The new bank table has an optional `org_id`, but optional organisation fields are not tenant isolation.
+
+Before multiple stokvels use these workflows:
+
+- [ ] Add organisation membership to every new financial record that lacks it.
+- [ ] Replace global admin checks with organisation-scoped permission checks.
+- [ ] Scope every RLS policy and protected function by the caller's organisation.
+- [ ] Partition payment-proof and statement storage by organisation.
+- [ ] Add organisation-scoped indexes and pagination.
+- [ ] Test cross-tenant reads and writes explicitly.
+- [ ] Keep platform-owner support access separate, time-limited and audited.
+
+---
+
+## 6. Definition of done for the year-end release
+
+- All P0 tests pass on isolated data with before/after evidence.
+- Historical variances have signed committee resolutions.
+- Rule A and Rule B reports reconcile to savings, loans and cash without double counting.
+- Slot transfers cannot move value before both approvals.
+- Exit statements are locked only after bilateral acknowledgement.
+- Profit distribution is previewed, balanced and approved before any payout.
+- Bank reconciliation explains gross receipts, charges, net receipts and exceptions.
+- No ordinary member or anonymous caller can execute an admin financial action.
+- All user-facing reports use the same pot and source definitions.

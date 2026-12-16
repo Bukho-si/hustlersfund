@@ -41,9 +41,10 @@ export function MemberExitDialog({ member }: Props) {
     setStatement(null);
 
     (async () => {
-      const [walletRes, loansRes] = await Promise.all([
+      const [walletRes, loansRes, penaltiesRes] = await Promise.all([
         supabase.from('member_wallets').select('*').eq('member_user_id', member.user_id).maybeSingle(),
         supabase.from('loans').select('outstanding_balance').eq('member_user_id', member.user_id).in('status', ['approved', 'disbursed']),
+        supabase.from('loan_penalties').select('amount').eq('member_user_id', member.user_id).is('waived_at', null),
       ]);
 
       const wallet = walletRes.data;
@@ -55,8 +56,8 @@ export function MemberExitDialog({ member }: Props) {
         contributions,
         joiningFee,
         loanDebt,
-        penalties: 0, // TODO(phase-2): sum manual penalties
-        netPosition: contributions + joiningFee - loanDebt,
+        penalties: (penaltiesRes.data || []).reduce((sum, penalty) => sum + Number(penalty.amount || 0), 0),
+        netPosition: contributions - loanDebt,
       });
       setLoading(false);
     })();
@@ -72,8 +73,8 @@ export function MemberExitDialog({ member }: Props) {
       '',
       `Total Verified Contributions: ${formatCurrency(statement.contributions)}`,
       `Joining Fee Paid:              ${formatCurrency(statement.joiningFee)}`,
-      `Active Loan Principal:         ${formatCurrency(statement.loanDebt)}`,
-      `Penalties & Fines:             ${formatCurrency(statement.penalties)}`,
+      `Active Loan Balances:          ${formatCurrency(statement.loanDebt)}`,
+      `Penalties Included Above:      ${formatCurrency(statement.penalties)}`,
       '----------------------------------------------',
       `NET POSITION:                  ${formatCurrency(statement.netPosition)}`,
       '',
@@ -120,11 +121,11 @@ export function MemberExitDialog({ member }: Props) {
               <span>{formatCurrency(statement.joiningFee)}</span>
             </div>
             <div className="flex justify-between py-2 border-b">
-              <span className="text-muted-foreground">Active loan principal</span>
+              <span className="text-muted-foreground">Active loan balances</span>
               <span className="text-destructive">−{formatCurrency(statement.loanDebt)}</span>
             </div>
             <div className="flex justify-between py-2 border-b">
-              <span className="text-muted-foreground">Penalties & fines</span>
+              <span className="text-muted-foreground">Penalties included above</span>
               <span>−{formatCurrency(statement.penalties)}</span>
             </div>
             <div className="flex justify-between py-2 font-bold text-lg">

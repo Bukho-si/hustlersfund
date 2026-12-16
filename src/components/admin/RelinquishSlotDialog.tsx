@@ -7,7 +7,6 @@ import {
   DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, MinusCircle } from 'lucide-react';
 
@@ -28,7 +27,6 @@ interface Props {
  * past contributions on the dropped slot stay in savings until year-end payout.
  */
 export function RelinquishSlotDialog({ member, onSuccess }: Props) {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [slotsToDrop, setSlotsToDrop] = useState('1');
@@ -36,27 +34,19 @@ export function RelinquishSlotDialog({ member, onSuccess }: Props) {
 
   const handleSubmit = async () => {
     const drop = parseInt(slotsToDrop);
-    if (!user || !drop || drop < 1 || drop >= member.membership_slots) {
+    if (!drop || drop < 1 || drop >= member.membership_slots) {
       toast({ title: 'Invalid slot count', variant: 'destructive' });
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const { error } = await supabase
-        .from('member_profiles')
-        .update({ membership_slots: member.membership_slots - drop })
-        .eq('id', member.id);
+      const { error } = await supabase.rpc('relinquish_member_slots', {
+        _member_profile_id: member.id,
+        _slots_to_drop: drop,
+      });
 
       if (error) throw error;
-
-      await supabase.from('audit_log').insert({
-        actor_user_id: user.id,
-        action: 'SLOT_RELINQUISHED',
-        entity_type: 'member_profile',
-        entity_id: member.id,
-        metadata_json: { dropped: drop, from: member.membership_slots, to: member.membership_slots - drop },
-      });
 
       toast({ title: 'Slot relinquished', description: `${member.full_name} now has ${member.membership_slots - drop} slot(s)` });
       setOpen(false);
