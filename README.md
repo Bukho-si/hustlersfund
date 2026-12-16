@@ -1,73 +1,135 @@
-# Welcome to your Lovable project
+# Hustlers Fund
 
-## Project info
+A stokvel management app for South African Uber drivers. It tracks weekly
+savings contributions, petrol and personal loans, emergency (bereavement /
+accident) collections, and — at season end — settlement, bank reconciliation,
+and profit distribution.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+> **⚠️ Safety.** Never test Rule A, Rule B, slot transfers, or payouts against
+> real members. Use an isolated/staging database with purpose-created test
+> records. Financial mutations must run through protected database functions,
+> never as ad-hoc browser updates. Do not reactivate monthly compounding
+> interest, and keep the Emergency module parked until the committee decides.
 
-## How can I edit this code?
+## Current functionality
 
-There are several ways of editing your application.
+- Weekly subscription savings with flexible (editable) deposit amounts.
+- Petrol and personal loan boards with a multi-admin workflow.
+- Itemised personal-loan interest and repayment schedules.
+- Year-end settlement:
+  - **Rule A** — savings-offset settlement (`settle_loan_from_savings`).
+  - **Rule B** — bad-debt write-off and member exit (`write_off_loan`).
+  - Committee penalties with mandatory reasons (`apply_loan_penalty`).
+  - Slot relinquishment and pending slot transfers.
+  - Bank-charge recording and verified-deposit reconciliation.
+  - Per-pot financial metrics (savings vs petrol vs personal loans).
 
-**Use Lovable**
+## Tech stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Vite + React 18 + TypeScript
+- shadcn/ui + Tailwind CSS
+- Supabase (Postgres, Auth, RLS, Realtime, Edge Functions, Storage)
+- Drizzle ORM for database migrations
+- TanStack Query
+- Vitest for tests
 
-Changes made via Lovable will be committed automatically to this repo.
+## Local setup
 
-**Use your preferred IDE**
+1. Install a runtime: Node.js 18+ (or Bun).
+2. Install dependencies:
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+   ```sh
+   npm install        # or: bun install
+   ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+3. Set environment variables. Copy the `.env` example values into `.env`:
 
-Follow these steps:
+   ```sh
+   VITE_SUPABASE_URL="https://<project-ref>.supabase.co"
+   VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
+   ```
+
+4. Start the dev server:
+
+   ```sh
+   npm run dev
+   ```
+
+### Environment variables
+
+| Variable | Used for | Notes |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Supabase REST/Realtime endpoint | Required |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser Supabase client | Required; safe to ship to the client |
+| `VITE_SUPABASE_PROJECT_ID` | Supabase project reference | Optional |
+| `LOVABLE_DB_MIGRATION_URL` | Drizzle migration target (Lovable pipeline) | Server-side only |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Integration tests only** | Never expose to the browser |
+
+## Commands
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm run dev          # start the Vite dev server
+npm run build        # production build
+npm run preview      # preview the production build
+npm run lint         # eslint
+npm run test         # vitest (unit tests; DB integration tests skip without a service key)
+npm run test:watch   # vitest in watch mode
+npx tsc --noEmit -p tsconfig.app.json   # TypeScript typecheck
 ```
 
-**Edit a file directly in GitHub**
+## Architecture
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```
+src/
+  components/        # UI components (shadcn/ui wrappers + feature components)
+  hooks/             # data + state hooks (TanStack Query)
+  lib/               # pure helpers (currency, roles, personal-loan schedule)
+  pages/             # route pages (member + admin)
+  integrations/supabase/  # generated types + Supabase client
+  test/              # unit + integration tests
+supabase/
+  functions/         # Deno Edge Functions (create-member, apply_monthly_interest, mcp…)
+  migrations/        # legacy Supabase CLI migrations (historical; see below)
+drizzle/
+  schema.ts          # Drizzle schema (auto-generated, do not edit)
+  migrations/        # ACTIVE migration source of truth (see below)
+docs/
+  YEAR_END_SETTLEMENT.md   # business rules (authoritative)
+deeptask.md          # implementation status + acceptance criteria (authoritative)
+AGENTS.md            # engineering rules
+```
 
-**Use GitHub Codespaces**
+## Database migrations
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+**Drizzle is the active migration source of truth.** Migrations live in
+`drizzle/migrations/` and are tracked by `drizzle/migrations/meta/_journal.json`.
 
-## What technologies are used for this project?
+- The safe year-end settlement migrations are
+  `0003_activate_safe_year_end_settlement.sql` and
+  `0004_tighten_year_end_role_access.sql`.
+- Lovable applies these automatically using `LOVABLE_DB_MIGRATION_URL`
+  (see `drizzle.config.ts`). To apply manually:
 
-This project is built with:
+  ```sh
+  npx drizzle-kit migrate
+  ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- **Do not** run the legacy files under `supabase/migrations/` manually — they
+  predate the safe settlement migration and are not authoritative. The older
+  Phase-1 settlement SQL was removed to avoid overriding the safe function
+  definitions.
 
-## How can I deploy this project?
+## Documentation
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+- [`deeptask.md`](./deeptask.md) — ordered implementation and verification handover.
+- [`docs/YEAR_END_SETTLEMENT.md`](./docs/YEAR_END_SETTLEMENT.md) — the confirmed business rules.
+- [`AGENTS.md`](./AGENTS.md) — engineering rules for financial changes.
 
-## Can I connect a custom domain to my Lovable project?
+## Testing financial workflows
 
-Yes, you can!
+The year-end financial behaviour is covered by integration tests in
+`src/test/` that run against an **isolated** database. They require
+`SUPABASE_SERVICE_ROLE_KEY` (and optionally `SUPABASE_URL`) to be set; without
+the service-role key they are skipped so `npm run test` stays green in CI.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Never point these tests at a production database.
