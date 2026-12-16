@@ -11,7 +11,8 @@ import { PersonalLoanActivityFeed } from '@/components/personal-loans/PersonalLo
 import { PersonalBatchReview } from '@/components/personal-loans/PersonalBatchReview';
 import { PersonalFundLowBanner } from '@/components/personal-loans/PersonalFundBanner';
 import { AddPetrolToPersonalDialog } from '@/components/personal-loans/AddPetrolToPersonalDialog';
-import { Loader2, DollarSign, ListChecks, Activity } from 'lucide-react';
+import { PersonalLoanYearEndSchedule } from '@/components/personal-loans/PersonalLoanYearEndSchedule';
+import { Loader2, DollarSign, ListChecks, Activity, CalendarDays } from 'lucide-react';
 
 export default function AdminPersonalLoans() {
   const { user } = useAuth();
@@ -59,6 +60,7 @@ export default function AdminPersonalLoans() {
           <TabsTrigger value="board" className="flex-1"><DollarSign className="h-3.5 w-3.5 mr-1" />Board</TabsTrigger>
           <TabsTrigger value="batch" className="flex-1"><ListChecks className="h-3.5 w-3.5 mr-1" />Batch</TabsTrigger>
           <TabsTrigger value="activity" className="flex-1"><Activity className="h-3.5 w-3.5 mr-1" />Feed</TabsTrigger>
+          <TabsTrigger value="schedule" className="flex-1"><CalendarDays className="h-3.5 w-3.5 mr-1" />Schedule</TabsTrigger>
         </TabsList>
 
         <TabsContent value="board">
@@ -80,6 +82,10 @@ export default function AdminPersonalLoans() {
 
         <TabsContent value="activity">
           <PersonalLoanActivityFeed activities={activities} />
+        </TabsContent>
+
+        <TabsContent value="schedule">
+          <PersonalLoanYearEndSchedule loans={loans} />
         </TabsContent>
       </Tabs>
     </AppLayout>

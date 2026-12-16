@@ -207,11 +207,9 @@ export function PersonalLoanCard({
               <RecordRepaymentDialog loanId={loan.id} outstandingBalance={Number(loan.outstanding_balance)} memberName={loan.profile?.full_name || 'Unknown'} onSuccess={onRepaymentSuccess} userId={userId} interestAmount={loan.interest_amount} />
               <AdjustInterestDialog
                 loanId={loan.id}
-                memberUserId={loan.member_user_id}
                 memberName={loan.profile?.full_name || 'Unknown'}
                 principal={Number(loan.amount)}
                 currentOutstanding={Number(loan.outstanding_balance)}
-                userId={userId}
                 onSuccess={onRepaymentSuccess}
               />
               <Button variant="ghost" size="sm" className="w-full text-muted-foreground text-xs" onClick={() => setIsExpanded(!isExpanded)}>

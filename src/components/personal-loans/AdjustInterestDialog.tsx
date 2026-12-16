@@ -16,20 +16,17 @@ import {
 
 interface Props {
   loanId: string;
-  memberUserId: string;
   memberName: string;
   principal: number;
   currentOutstanding: number;
-  userId: string;
   onSuccess: () => void;
 }
 
 export function AdjustInterestDialog({
-  loanId, memberUserId, memberName, principal, currentOutstanding, userId, onSuccess,
+  loanId, memberName, principal, currentOutstanding, onSuccess,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [scheduleId, setScheduleId] = useState<string | null>(null);
   const [repaid, setRepaid] = useState(0);
   const [newInterest, setNewInterest] = useState<string>('');
   const [cause, setCause] = useState('');
@@ -51,13 +48,10 @@ export function AdjustInterestDialog({
   useEffect(() => {
     if (!open) return;
     (async () => {
-      const [sched, reps] = await Promise.all([
-        supabase.from('personal_loan_schedule').select('id').eq('loan_id', loanId).maybeSingle(),
-        supabase.from('loan_repayments').select('amount').eq('loan_id', loanId),
-      ]);
-      setScheduleId(sched.data?.id ?? null);
-      setRepaid((reps.data ?? []).reduce((s, r) => s + Number(r.amount), 0));
-      setNewInterest(String(Math.max(currentOutstanding - Math.max(principal - (reps.data ?? []).reduce((s, r) => s + Number(r.amount), 0), 0), 0).toFixed(2)));
+      const reps = await supabase.from('loan_repayments').select('amount').eq('loan_id', loanId);
+      const totalRepaid = (reps.data ?? []).reduce((sum, repayment) => sum + Number(repayment.amount), 0);
+      setRepaid(totalRepaid);
+      setNewInterest(String(Math.max(currentOutstanding - Math.max(principal - totalRepaid, 0), 0).toFixed(2)));
     })();
   }, [open, loanId, principal, currentOutstanding]);
 
@@ -73,44 +67,13 @@ export function AdjustInterestDialog({
     setLoading(true);
     try {
       const balance = Number(newBalance.toFixed(2));
-
-      if (scheduleId) {
-        const { error: sErr } = await supabase
-          .from('personal_loan_schedule')
-          .update({
-            current_balance: balance,
-            status: balance <= 0 ? 'paid' : 'late',
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', scheduleId);
-        if (sErr) throw sErr;
-      }
-
-      const { error: lErr } = await supabase
-        .from('loans')
-        .update({
-          outstanding_balance: balance,
-          status: balance <= 0 ? 'repaid' : undefined,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', loanId);
-      if (lErr) throw lErr;
-
-      await supabase.from('audit_log').insert({
-        actor_user_id: userId,
-        action: 'adjust_personal_loan_interest',
-        entity_type: 'loan',
-        entity_id: loanId,
-        metadata_json: {
-          member_user_id: memberUserId,
-          previous_outstanding: currentOutstanding,
-          previous_interest: currentInterest,
-          new_interest: parsedInterest,
-          new_outstanding: balance,
-          cause: cause || undefined,
-          reason: reason.trim(),
-        },
+      const { error } = await supabase.rpc('adjust_personal_loan_interest', {
+        _loan_id: loanId,
+        _new_interest: parsedInterest,
+        _reason: reason.trim(),
+        _cause: cause || undefined,
       });
+      if (error) throw error;
 
       toast({ title: 'Interest updated', description: `New outstanding: ${formatCurrency(balance)}` });
       setOpen(false);

@@ -795,6 +795,57 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_loan_interest_entries: {
+        Row: {
+          closing_balance: number
+          created_at: string
+          created_by: string | null
+          id: string
+          interest_amount: number
+          interest_month: string
+          loan_id: string
+          member_user_id: string
+          opening_balance: number
+          reason: string | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          closing_balance: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          interest_amount: number
+          interest_month: string
+          loan_id: string
+          member_user_id: string
+          opening_balance: number
+          reason?: string | null
+          source: string
+        }
+        Update: {
+          closing_balance?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          interest_amount?: number
+          interest_month?: string
+          loan_id?: string
+          member_user_id?: string
+          opening_balance?: number
+          reason?: string | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_loan_interest_entries_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "loans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       personal_loan_schedule: {
         Row: {
           created_at: string
@@ -1003,6 +1054,15 @@ export type Database = {
         }
         Returns: Json
       }
+      adjust_personal_loan_interest: {
+        Args: {
+          _cause?: string
+          _loan_id: string
+          _new_interest: number
+          _reason: string
+        }
+        Returns: Json
+      }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1017,6 +1077,10 @@ export type Database = {
           loan_balance: number
           savings_balance: number
         }[]
+      }
+      get_personal_loan_interest_schedule: {
+        Args: { _loan_id: string }
+        Returns: Json
       }
       has_any_admin_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {

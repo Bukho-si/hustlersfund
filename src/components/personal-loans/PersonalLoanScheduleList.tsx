@@ -25,7 +25,6 @@ export function PersonalLoanScheduleList({ rows }: Props) {
       {rows.map((r) => {
         const isLate = r.status === 'late';
         const isPaid = r.status === 'paid';
-        const grew = r.current_balance > r.original_amount;
         return (
           <Card
             key={r.id}
@@ -65,15 +64,15 @@ export function PersonalLoanScheduleList({ rows }: Props) {
                 </div>
                 <div>
                   <p className="text-[11px] text-muted-foreground uppercase">Current Balance</p>
-                  <p className={`font-bold ${grew ? 'text-destructive' : ''}`}>
+                  <p className={`font-bold ${isLate ? 'text-destructive' : ''}`}>
                     {formatCurrency(r.current_balance)}
                   </p>
                 </div>
               </div>
 
-              {grew && (
-                <p className="text-xs text-destructive">
-                  +{formatCurrency(r.current_balance - r.original_amount)} interest accrued (15%/month, capped at 1.5×)
+              {isLate && (
+                <p className="text-xs text-muted-foreground">
+                  The current balance includes approved interest, late-interest adjustments and repayments.
                 </p>
               )}
             </CardContent>

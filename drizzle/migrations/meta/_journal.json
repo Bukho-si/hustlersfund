@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797412314343,
+      "tag": "0000_itemise_personal_loan_interest_and_reconcile_repayments",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797412386671,
+      "tag": "0001_fix_personal_loan_schedule_running_balance",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797412450332,
+      "tag": "0002_correct_loan_cap_review_warning",
+      "breakpoints": true
+    }
+  ]
+}
