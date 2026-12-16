@@ -129,7 +129,8 @@ AGENTS.md            # engineering rules
 
 The year-end financial behaviour is covered by integration tests in
 `src/test/` that run against an **isolated** database. They require
-`SUPABASE_SERVICE_ROLE_KEY` (and optionally `SUPABASE_URL`) to be set; without
-the service-role key they are skipped so `npm run test` stays green in CI.
+`YEAR_END_TEST_DB_ISOLATED=true`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
+to be set; otherwise they are skipped. They also refuse to run when
+`SUPABASE_URL` is the app's own database (`VITE_SUPABASE_URL`).
 
 Never point these tests at a production database.

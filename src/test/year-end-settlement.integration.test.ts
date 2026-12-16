@@ -10,8 +10,10 @@
  *   SUPABASE_SERVICE_ROLE_KEY   service_role key (setup/cleanup + direct inserts)
  *   SUPABASE_ANON_KEY           publishable/anon key (sign-in for auth tests)
  *
- * Run only against a staging/test project:
- *   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... SUPABASE_ANON_KEY=... npm run test
+ * Run only against a staging/test project. YEAR_END_TEST_DB_ISOLATED=true is
+ * required, and the suite refuses to run when SUPABASE_URL is the app's own
+ * database (VITE_SUPABASE_URL):
+ *   YEAR_END_TEST_DB_ISOLATED=true SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... SUPABASE_ANON_KEY=... npm run test
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -21,7 +23,16 @@ const url = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-const hasService = Boolean(url && serviceKey);
+// Safety guard: these tests create and delete financial records, so they only
+// run when explicitly pointed at an isolated database. They never run against
+// the database the app itself uses (VITE_SUPABASE_URL), even if a service key
+// happens to be present in the environment.
+const appUrl = process.env.VITE_SUPABASE_URL ?? import.meta.env?.VITE_SUPABASE_URL;
+const stripSlash = (v: string) => v.replace(/\/+$/, '').toLowerCase();
+const pointsAtAppDatabase = Boolean(url && appUrl && stripSlash(url) === stripSlash(appUrl));
+const isolatedOptIn = process.env.YEAR_END_TEST_DB_ISOLATED === 'true';
+
+const hasService = Boolean(url && serviceKey) && isolatedOptIn && !pointsAtAppDatabase;
 const hasAuth = hasService && Boolean(anonKey);
 
 const service: SupabaseClient | null = hasService

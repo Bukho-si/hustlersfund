@@ -6,3 +6,4 @@
 - Preserve principal, interest and penalty allocations; unpaid or waived interest is never realised income.
 - Pending slot transfers have no financial effect until an atomic, dual-approved database function completes them.
 - `deeptask.md` tracks year-end implementation status; `docs/YEAR_END_SETTLEMENT.md` records the business rules.
+- Database integration tests run only with `YEAR_END_TEST_DB_ISOLATED=true` and must refuse the app database (`VITE_SUPABASE_URL`); the sandbox holds a live service key, so an unguarded suite writes to production.
