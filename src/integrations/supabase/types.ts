@@ -45,46 +45,6 @@ export type Database = {
         }
         Relationships: []
       }
-      bank_reconciliations: {
-        Row: {
-          charges_amount: number
-          created_at: string
-          gross_amount: number
-          id: string
-          matched_entry_id: string | null
-          net_amount: number
-          org_id: string | null
-          raw_reference: string | null
-          statement_date: string | null
-          status: string
-        }
-        ComputedFields: never
-        Insert: {
-          charges_amount?: number
-          created_at?: string
-          gross_amount?: number
-          id?: string
-          matched_entry_id?: string | null
-          net_amount?: number
-          org_id?: string | null
-          raw_reference?: string | null
-          statement_date?: string | null
-          status?: string
-        }
-        Update: {
-          charges_amount?: number
-          created_at?: string
-          gross_amount?: number
-          id?: string
-          matched_entry_id?: string | null
-          net_amount?: number
-          org_id?: string | null
-          raw_reference?: string | null
-          statement_date?: string | null
-          status?: string
-        }
-        Relationships: []
-      }
       contribution_cycles: {
         Row: {
           closes_on: string
@@ -444,10 +404,8 @@ export type Database = {
           amount: number
           created_at: string
           id: string
-          interest_amount: number
           loan_id: string
           paid_at: string
-          principal_amount: number
           recorded_by: string
         }
         ComputedFields: never
@@ -455,20 +413,16 @@ export type Database = {
           amount: number
           created_at?: string
           id?: string
-          interest_amount?: number
           loan_id: string
           paid_at?: string
-          principal_amount?: number
           recorded_by: string
         }
         Update: {
           amount?: number
           created_at?: string
           id?: string
-          interest_amount?: number
           loan_id?: string
           paid_at?: string
-          principal_amount?: number
           recorded_by?: string
         }
         Relationships: [
@@ -539,9 +493,6 @@ export type Database = {
           status: Database["public"]["Enums"]["loan_status"]
           total_repayable: number | null
           type: Database["public"]["Enums"]["loan_type"]
-          write_off_amount: number | null
-          write_off_reason: string | null
-          written_off_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -568,9 +519,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["loan_status"]
           total_repayable?: number | null
           type: Database["public"]["Enums"]["loan_type"]
-          write_off_amount?: number | null
-          write_off_reason?: string | null
-          written_off_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -596,9 +544,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["loan_status"]
           total_repayable?: number | null
           type?: Database["public"]["Enums"]["loan_type"]
-          write_off_amount?: number | null
-          write_off_reason?: string | null
-          written_off_at?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -613,7 +558,6 @@ export type Database = {
           joining_fee_paid_total: number
           membership_slots: number
           phone: string | null
-          profit_share_eligible: boolean
           status: Database["public"]["Enums"]["member_status"]
           uber_driver_id: string | null
           updated_at: string
@@ -630,7 +574,6 @@ export type Database = {
           joining_fee_paid_total?: number
           membership_slots?: number
           phone?: string | null
-          profit_share_eligible?: boolean
           status?: Database["public"]["Enums"]["member_status"]
           uber_driver_id?: string | null
           updated_at?: string
@@ -646,7 +589,6 @@ export type Database = {
           joining_fee_paid_total?: number
           membership_slots?: number
           phone?: string | null
-          profit_share_eligible?: boolean
           status?: Database["public"]["Enums"]["member_status"]
           uber_driver_id?: string | null
           updated_at?: string
@@ -730,9 +672,6 @@ export type Database = {
           id: string
           joining_fee_amount: number
           late_fine_amount: number
-          loan_id: string | null
-          loan_repayment_amount: number
-          loan_type: string | null
           member_user_id: string
           method: Database["public"]["Enums"]["payment_method"]
           notes: string | null
@@ -755,9 +694,6 @@ export type Database = {
           id?: string
           joining_fee_amount?: number
           late_fine_amount?: number
-          loan_id?: string | null
-          loan_repayment_amount?: number
-          loan_type?: string | null
           member_user_id: string
           method: Database["public"]["Enums"]["payment_method"]
           notes?: string | null
@@ -779,9 +715,6 @@ export type Database = {
           id?: string
           joining_fee_amount?: number
           late_fine_amount?: number
-          loan_id?: string | null
-          loan_repayment_amount?: number
-          loan_type?: string | null
           member_user_id?: string
           method?: Database["public"]["Enums"]["payment_method"]
           notes?: string | null
@@ -1047,46 +980,6 @@ export type Database = {
         }
         Relationships: []
       }
-      slot_transfers: {
-        Row: {
-          approved_at: string | null
-          approved_by_chairman: string | null
-          approved_by_treasurer: string | null
-          created_at: string
-          from_member_user_id: string
-          id: string
-          pro_rata_value: number
-          slots: number
-          status: string
-          to_member_user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          approved_at?: string | null
-          approved_by_chairman?: string | null
-          approved_by_treasurer?: string | null
-          created_at?: string
-          from_member_user_id: string
-          id?: string
-          pro_rata_value?: number
-          slots?: number
-          status?: string
-          to_member_user_id: string
-        }
-        Update: {
-          approved_at?: string | null
-          approved_by_chairman?: string | null
-          approved_by_treasurer?: string | null
-          created_at?: string
-          from_member_user_id?: string
-          id?: string
-          pro_rata_value?: number
-          slots?: number
-          status?: string
-          to_member_user_id?: string
-        }
-        Relationships: []
-      }
       user_roles: {
         Row: {
           created_at: string
@@ -1152,10 +1045,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      distribute_profit: {
-        Args: { _org_id?: string }
-        Returns: Json
-      }
       add_manual_petrol_to_personal: {
         Args: {
           _amount: number
@@ -1210,39 +1099,6 @@ export type Database = {
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
-      }
-      reconcile_deposit: {
-        Args: {
-          _charges_amount?: number
-          _entry_id?: string
-          _net_amount?: number
-          _org_id?: string
-        }
-        Returns: Json
-      }
-      record_bank_charge: {
-        Args: {
-          _amount?: number
-          _org_id?: string
-          _reason?: string
-          _reference?: string
-        }
-        Returns: Json
-      }
-      settle_loan_from_savings: {
-        Args: {
-          _admin_id: string
-          _loan_id: string
-        }
-        Returns: Json
-      }
-      write_off_loan: {
-        Args: {
-          _admin_id: string
-          _loan_id: string
-          _reason: string
-        }
-        Returns: Json
       }
     }
     Enums: {
