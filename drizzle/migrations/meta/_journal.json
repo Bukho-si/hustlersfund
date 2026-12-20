@@ -36,6 +36,13 @@
       "when": 1797432143385,
       "tag": "0004_tighten_year_end_role_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797436273422,
+      "tag": "0005_slot_transfer_approval",
+      "breakpoints": true
     }
   ]
 }

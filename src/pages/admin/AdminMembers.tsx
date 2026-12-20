@@ -16,7 +16,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { formatDate, formatCurrency } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getWeeklySubscription, getPetrolLoanMax, getPersonalLoanMax } from '@/hooks/useContributionSettings';
-import { Users, Phone, Car, Search, Shield, ShieldCheck, Eye, Loader2, X, CheckSquare, Download, Trash2, KeyRound, BellRing, MessageSquare, UserPlus } from 'lucide-react';
+import { Users, Phone, Car, Search, Shield, ShieldCheck, Eye, Loader2, X, CheckSquare, Download, Trash2, KeyRound, BellRing, MessageSquare, UserPlus, ArrowRightLeft } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import {
@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { SlotTransferDialog } from '@/components/admin/SlotTransferDialog';
+import { SlotTransfersManager } from '@/components/admin/SlotTransfersManager';
 import { RelinquishSlotDialog } from '@/components/admin/RelinquishSlotDialog';
 import { MemberExitDialog } from '@/components/admin/MemberExitDialog';
 
@@ -95,6 +96,7 @@ export default function AdminMembers() {
   
   // Custom reminder state
   const [customReminderOpen, setCustomReminderOpen] = useState(false);
+  const [slotTransfersOpen, setSlotTransfersOpen] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
   const [customMessage, setCustomMessage] = useState('');
   const [customTarget, setCustomTarget] = useState<'selected' | 'all_active'>('all_active');
@@ -940,6 +942,15 @@ export default function AdminMembers() {
               <MessageSquare className="h-3 w-3 mr-1" />
               Custom Message
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => setSlotTransfersOpen(true)}
+            >
+              <ArrowRightLeft className="h-3 w-3 mr-1" />
+              Slot Transfers
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -1010,6 +1021,19 @@ export default function AdminMembers() {
               {isSendingCustom ? 'Sending...' : 'Send Message'}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Slot Transfers Manager */}
+      <Dialog open={slotTransfersOpen} onOpenChange={setSlotTransfersOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ArrowRightLeft className="h-5 w-5 text-accent" />
+              Slot Transfers
+            </DialogTitle>
+          </DialogHeader>
+          <SlotTransfersManager />
         </DialogContent>
       </Dialog>
 

@@ -1120,9 +1120,11 @@ export type Database = {
           from_member_user_id: string
           id: string
           pro_rata_value: number
+          rejection_reason: string | null
           slots: number
           status: string
           to_member_user_id: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1134,9 +1136,11 @@ export type Database = {
           from_member_user_id: string
           id?: string
           pro_rata_value?: number
+          rejection_reason?: string | null
           slots?: number
           status?: string
           to_member_user_id: string
+          updated_at?: string
         }
         Update: {
           approved_at?: string | null
@@ -1147,9 +1151,11 @@ export type Database = {
           from_member_user_id?: string
           id?: string
           pro_rata_value?: number
+          rejection_reason?: string | null
           slots?: number
           status?: string
           to_member_user_id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1240,6 +1246,10 @@ export type Database = {
         Args: { _amount: number; _loan_id: string; _reason: string }
         Returns: Json
       }
+      approve_slot_transfer: {
+        Args: { _transfer_id: string }
+        Returns: Json
+      }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1284,6 +1294,10 @@ export type Database = {
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
+      }
+      reject_slot_transfer: {
+        Args: { _reason: string; _transfer_id: string }
+        Returns: Json
       }
       reconcile_deposit: {
         Args: {
