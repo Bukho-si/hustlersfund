@@ -63,6 +63,7 @@ export function PotMetricsCards() {
           <Stat label="Total collected" value={m.totalCollected} icon={HandCoins} accent="text-success" />
           <Stat label="Petrol collected" value={m.totalCollectedPetrol} icon={HandCoins} />
           <Stat label="Personal collected" value={m.totalCollectedPersonal} icon={HandCoins} />
+          <Stat label="Principal collected" value={m.totalCollected - m.interestCollected - m.penaltiesCollected} icon={Banknote} />
         </div>
       </div>
 
@@ -77,6 +78,18 @@ export function PotMetricsCards() {
           <Stat label="Interest collected" value={m.interestCollected} icon={HandCoins} accent="text-success" />
           <Stat label="Petrol collected" value={m.interestCollectedPetrol} icon={HandCoins} />
           <Stat label="Personal collected" value={m.interestCollectedPersonal} icon={HandCoins} />
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
+          <Percent className="h-4 w-4 text-warning" /> Penalties & non-cash offsets
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <Stat label="Penalties collected" value={m.penaltiesCollected} icon={HandCoins} />
+          <Stat label="Petrol penalties" value={m.penaltiesCollectedPetrol} icon={HandCoins} />
+          <Stat label="Personal penalties" value={m.penaltiesCollectedPersonal} icon={HandCoins} />
+          <Stat label="Savings offsets (non-cash)" value={m.savingsOffsets} icon={Wallet} accent="text-muted-foreground" />
         </div>
       </div>
 

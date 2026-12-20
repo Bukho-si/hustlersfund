@@ -57,6 +57,13 @@
       "when": 1797748242074,
       "tag": "0007_profit_preview",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797748436624,
+      "tag": "0008_member_statement_pots",
+      "breakpoints": true
     }
   ]
 }
