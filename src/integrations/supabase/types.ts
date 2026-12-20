@@ -411,6 +411,66 @@ export type Database = {
           },
         ]
       }
+      exit_settlements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          member_acknowledged_at: string | null
+          member_acknowledged_by: string | null
+          member_user_id: string
+          official_acknowledged_at: string | null
+          official_acknowledged_by: string | null
+          reference: string
+          snapshot: Json
+          status: string
+          supersedes_id: string | null
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_acknowledged_at?: string | null
+          member_acknowledged_by?: string | null
+          member_user_id: string
+          official_acknowledged_at?: string | null
+          official_acknowledged_by?: string | null
+          reference: string
+          snapshot: Json
+          status?: string
+          supersedes_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_acknowledged_at?: string | null
+          member_acknowledged_by?: string | null
+          member_user_id?: string
+          official_acknowledged_at?: string | null
+          official_acknowledged_by?: string | null
+          reference?: string
+          snapshot?: Json
+          status?: string
+          supersedes_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exit_settlements_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "exit_settlements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_ledger: {
         Row: {
           amount: number
@@ -1224,6 +1284,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      acknowledge_exit_settlement: {
+        Args: { _settlement_id: string }
+        Returns: Json
+      }
       add_manual_petrol_to_personal: {
         Args: {
           _amount: number
@@ -1260,6 +1324,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      compute_exit_snapshot: {
+        Args: { _member_user_id: string }
+        Returns: Json
+      }
+      create_exit_settlement: {
+        Args: { _member_user_id: string }
+        Returns: Json
       }
       get_member_statement: {
         Args: { _user_id: string }
@@ -1322,6 +1394,10 @@ export type Database = {
         Returns: Json
       }
       settle_loan_from_savings: { Args: { _loan_id: string }; Returns: Json }
+      supersede_exit_settlement: {
+        Args: { _reason: string; _settlement_id: string }
+        Returns: Json
+      }
       write_off_loan: {
         Args: { _loan_id: string; _reason: string }
         Returns: Json

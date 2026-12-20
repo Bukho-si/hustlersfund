@@ -43,6 +43,13 @@
       "when": 1797436273422,
       "tag": "0005_slot_transfer_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797748107307,
+      "tag": "0006_exit_settlements",
+      "breakpoints": true
     }
   ]
 }

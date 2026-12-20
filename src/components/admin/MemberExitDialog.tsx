@@ -6,7 +6,8 @@ import {
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { formatCurrency } from '@/lib/constants';
-import { Loader2, FileDown, LogOut } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, FileDown, LogOut, Save } from 'lucide-react';
 
 interface MemberLike {
   id: string;
@@ -31,9 +32,12 @@ interface Props {
  * settlement slip (net position = savings − debt). Printable PDF/export is Phase 2.
  */
 export function MemberExitDialog({ member }: Props) {
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [statement, setStatement] = useState<ClosingStatement | null>(null);
   const [loading, setLoading] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -62,6 +66,21 @@ export function MemberExitDialog({ member }: Props) {
       setLoading(false);
     })();
   }, [open, member.user_id]);
+
+  const createSettlement = async () => {
+    setCreating(true);
+    try {
+      const { data, error } = await supabase.rpc('create_exit_settlement', { _member_user_id: member.user_id });
+      if (error) throw error;
+      const result = data as { reference?: string } | null;
+      setReference(result?.reference ?? null);
+      toast({ title: 'Settlement recorded', description: result?.reference ? `Reference ${result.reference}` : 'Saved' });
+    } catch (err: any) {
+      toast({ title: 'Failed to record', description: err.message, variant: 'destructive' });
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const downloadSlip = () => {
     if (!statement) return;
@@ -139,6 +158,15 @@ export function MemberExitDialog({ member }: Props) {
 
         <DialogFooter className="gap-2">
           <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Close</Button>
+          {reference && (
+            <span className="mr-auto self-center text-xs font-medium text-muted-foreground">
+              Ref: {reference}
+            </span>
+          )}
+          <Button variant="outline" size="sm" onClick={createSettlement} disabled={creating}>
+            {creating ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
+            Create Record
+          </Button>
           <Button size="sm" onClick={downloadSlip} disabled={!statement}>
             <FileDown className="h-3 w-3 mr-1" />
             Download Slip
