@@ -1363,6 +1363,10 @@ export type Database = {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
       }
+      preview_profit_distribution: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined

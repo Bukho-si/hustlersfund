@@ -50,6 +50,13 @@
       "when": 1797748107307,
       "tag": "0006_exit_settlements",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797748242074,
+      "tag": "0007_profit_preview",
+      "breakpoints": true
     }
   ]
 }
