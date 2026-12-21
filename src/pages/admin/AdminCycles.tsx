@@ -14,8 +14,11 @@
  } from '@/hooks/useContributionCycles';
  import { CycleFormDialog } from '@/components/cycles/CycleFormDialog';
  import { format } from 'date-fns';
- import { Plus, Calendar, Clock, CheckCircle, XCircle, Edit2, MoreVertical, Trash2 } from 'lucide-react';
+ import { Plus, Calendar, Clock, CheckCircle, XCircle, Edit2, MoreVertical, Trash2, Power } from 'lucide-react';
  import { Skeleton } from '@/components/ui/skeleton';
+ import { useToast } from '@/hooks/use-toast';
+ import { useQueryClient } from '@tanstack/react-query';
+ import { supabase } from '@/integrations/supabase/client';
  import {
    DropdownMenu,
    DropdownMenuContent,
@@ -35,6 +38,8 @@
  } from '@/components/ui/alert-dialog';
  
  export default function AdminCycles() {
+   const { toast } = useToast();
+   const queryClient = useQueryClient();
    const { data: cycles, isLoading } = useContributionCycles();
    const createCycle = useCreateCycle();
    const updateCycle = useUpdateCycle();
@@ -43,6 +48,8 @@
    const [dialogOpen, setDialogOpen] = useState(false);
    const [editingCycle, setEditingCycle] = useState<ContributionCycle | null>(null);
    const [deleteConfirmCycle, setDeleteConfirmCycle] = useState<ContributionCycle | null>(null);
+   const [endTermOpen, setEndTermOpen] = useState(false);
+   const [ending, setEnding] = useState(false);
  
    const handleCreate = (data: CycleFormData) => {
      createCycle.mutate(data, {
@@ -71,6 +78,25 @@
        onSuccess: () => setDeleteConfirmCycle(null),
      });
    };
+
+   const handleEndTerm = async () => {
+     setEnding(true);
+     try {
+       const { data, error } = await supabase.rpc('end_contribution_term');
+       if (error) throw error;
+       const result = data as { cycles_closed?: number; arrears_notified?: number } | null;
+       toast({
+         title: 'Term ended',
+         description: `${result?.cycles_closed ?? 0} cycle(s) closed, ${result?.arrears_notified ?? 0} member(s) notified to catch up.`,
+       });
+       setEndTermOpen(false);
+       queryClient.invalidateQueries({ queryKey: ['contribution-cycles'] });
+     } catch (err: any) {
+       toast({ title: 'Failed to end term', description: err.message, variant: 'destructive' });
+     } finally {
+       setEnding(false);
+     }
+   };
  
    const openEditDialog = (cycle: ContributionCycle) => {
      setEditingCycle(cycle);
@@ -82,10 +108,16 @@
          title="Contribution Cycles"
          subtitle="Manage weekly payment cycles"
          action={
-           <Button size="sm" onClick={() => setDialogOpen(true)}>
-             <Plus className="h-4 w-4 mr-1" />
-             New Cycle
-           </Button>
+           <div className="flex items-center gap-2">
+             <Button size="sm" variant="outline" onClick={() => setEndTermOpen(true)}>
+               <Power className="h-4 w-4 mr-1" />
+               End Term
+             </Button>
+             <Button size="sm" onClick={() => setDialogOpen(true)}>
+               <Plus className="h-4 w-4 mr-1" />
+               New Cycle
+             </Button>
+           </div>
          }
        />
  
@@ -236,6 +268,26 @@
                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
              >
                {deleteCycle.isPending ? 'Deleting...' : 'Delete'}
+             </AlertDialogAction>
+           </AlertDialogFooter>
+         </AlertDialogContent>
+       </AlertDialog>
+
+       {/* End Term Confirmation */}
+       <AlertDialog open={endTermOpen} onOpenChange={setEndTermOpen}>
+         <AlertDialogContent>
+           <AlertDialogHeader>
+             <AlertDialogTitle>End the contribution term?</AlertDialogTitle>
+             <AlertDialogDescription>
+               This will close all open cycles (stopping new weekly contributions) and
+               notify members who have an outstanding subscription shortfall to catch up.
+               This action cannot be undone.
+             </AlertDialogDescription>
+           </AlertDialogHeader>
+           <AlertDialogFooter>
+             <AlertDialogCancel disabled={ending}>Cancel</AlertDialogCancel>
+             <AlertDialogAction onClick={handleEndTerm} disabled={ending}>
+               {ending ? 'Ending…' : 'End Term'}
              </AlertDialogAction>
            </AlertDialogFooter>
          </AlertDialogContent>

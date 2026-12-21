@@ -1333,6 +1333,10 @@ export type Database = {
         Args: { _member_user_id: string }
         Returns: Json
       }
+      end_contribution_term: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_member_statement: {
         Args: { _user_id: string }
         Returns: {
