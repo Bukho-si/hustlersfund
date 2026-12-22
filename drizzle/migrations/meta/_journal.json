@@ -148,6 +148,13 @@
       "when": 1797927337992,
       "tag": "0020_season_aware_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797927537143,
+      "tag": "0021_season_aware_balances",
+      "breakpoints": true
     }
   ]
 }

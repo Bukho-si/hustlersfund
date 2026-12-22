@@ -111,4 +111,13 @@ describe.skipIf(!ready)('season archive / opening boundary', () => {
     const second = await admin.rpc('archive_completed_season', { _label: '2028 Season', _start_date: '2028-02-01', _weeks: 40 });
     expect(second.error).not.toBeNull();
   });
+
+  it('recalculate_wallet_balance does not resurrect archived savings', async () => {
+    // After the archive reset, a balance rebuild must keep savings at R0
+    // (only the current season's contributions count).
+    const { error } = await admin.rpc('recalculate_wallet_balance', { _member_user_id: memberId });
+    expect(error).toBeNull();
+    const { data: wallet } = await service!.from('member_wallets').select('contribution_balance').eq('member_user_id', memberId).single();
+    expect(Number(wallet.contribution_balance)).toBe(0);
+  });
 });
