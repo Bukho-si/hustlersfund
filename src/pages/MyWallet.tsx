@@ -138,7 +138,7 @@ export default function MyWallet() {
                 <p className="text-lg font-bold">{formatCurrency(wallet?.advance_credit || 0)}</p>
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2">Overpayment held toward your next obligation.</p>
+            <p className="text-[11px] text-muted-foreground mt-2">Already part of your savings above. It covers your next weeks.</p>
           </CardContent>
         </Card>
       )}

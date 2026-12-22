@@ -237,3 +237,26 @@ Before multiple stokvels use these workflows:
 - Bank reconciliation explains gross receipts, charges, net receipts and exceptions.
 - No ordinary member or anonymous caller can execute an admin financial action.
 - All user-facing reports use the same pot and source definitions.
+
+---
+
+## Deployment review — 22 Dec 2026 (migrations 0005–0017 applied)
+
+`0017_year_end_safety_corrections` was applied in the same transaction as 0005–0016. Do not re-introduce what it corrected:
+
+- **0011** stopped verified subscriptions reaching savings (only the amount matched to obligations was posted, and no obligations exist for the 55 existing cycles; advance-credit draw-down never posted to savings). Now: full amount always posts to savings; obligations/advance credit are coverage tracking only and start once a member has an obligation.
+- **0008** `get_member_statement` failed at run time (first UNION branch has no `d/t/desc_/amt` aliases) and `Statement.tsx` only labels four entry types. The previous statement was restored. To ship the pot statement: alias the columns, keep the "Additional interest applied" line, and add labels/styles for every new entry type in `Statement.tsx` and `useMemberStatement.ts`.
+- **0009/0012** `end_contribution_term` estimated arrears as slots × all cycles − paid (27 of 28 active members, R93,490). It now notifies recorded open obligations only and writes an audit row.
+- **0006** `compute_exit_snapshot` was callable by any signed-in user for any member, subtracted penalties twice and refunded the joining fee. Now internal-only; net = savings − loan outstanding.
+- **0011** `allocate_contribution` was callable by any signed-in user. Now internal-only.
+- **0006/0010** tables had no grants; added.
+- Register grid read only the first 1,000 rows; it now pages.
+
+Still open:
+
+- [ ] `approve_slot_transfer` and Rule A change `contribution_balance` directly; `recalculate_wallet_balance` (Admin → Migration Validation) rebuilds balances from `wallet_transactions`, would undo them and re-add late/cash fees to savings. Post these as wallet transactions or retire that tool.
+- [ ] `approve_slot_transfer`: reject self-transfers and inactive recipients.
+- [ ] Profit preview shows R0 collected because historical repayments were backfilled as principal (§2.4); label suspended members correctly instead of "member exited".
+- [ ] No obligations exist for past cycles, so the register shows "not joined" until the first new cycle is created.
+- [ ] `catch_up_freeze` is enforced only in the payment screen, not in the database.
+

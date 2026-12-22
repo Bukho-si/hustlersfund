@@ -1,3 +1,4 @@
+import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { yearEndRpc } from '@/lib/yearEndRpc';
@@ -38,13 +39,20 @@ function statusBadge(status: string) {
   }
 }
 
+const PAGE_SIZE = 1000;
+
 export function ContributionRegister() {
   const register = useQuery({
     queryKey: ['member-register'],
     queryFn: async () => {
-      const { data, error } = await yearEndRpc('member_register', {});
-      if (error) throw error;
-      return data as RegisterRow[];
+      // One row per member per cycle: read every page, not only the first 1,000 rows.
+      const rows: RegisterRow[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await supabase.rpc('member_register').range(from, from + PAGE_SIZE - 1);
+        if (error) throw error;
+        rows.push(...((data ?? []) as RegisterRow[]));
+        if (!data || data.length < PAGE_SIZE) return rows;
+      }
     },
   });
 

@@ -2,9 +2,8 @@ import type { PostgrestSingleResponse } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 
-// Contracts from drizzle/migrations/0005–0014, not a claim of deployment.
-// Keep pending calls separate from generated live-schema types. The same client
-// preserves auth/RLS and returns server errors if a function is not deployed.
+// Contracts from drizzle/migrations/0005–0017 (deployed 2026-12-22).
+// The same client preserves auth/RLS and returns server errors unchanged.
 interface YearEndFunctions {
   member_register: { args: Record<string, never>; result: {
     member_user_id: string; full_name: string; cycle_id: string;

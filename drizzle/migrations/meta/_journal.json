@@ -120,6 +120,13 @@
       "when": 1797921908109,
       "tag": "0016_member_register_own",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797924295765,
+      "tag": "0017_year_end_safety_corrections",
+      "breakpoints": true
     }
   ]
 }
