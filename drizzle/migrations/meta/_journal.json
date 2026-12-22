@@ -113,6 +113,13 @@
       "when": 1797920911169,
       "tag": "0015_profit_preview_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797921908109,
+      "tag": "0016_member_register_own",
+      "breakpoints": true
     }
   ]
 }

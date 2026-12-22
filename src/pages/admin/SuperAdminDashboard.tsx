@@ -10,7 +10,7 @@ import {
   Users, FileCheck, AlertTriangle, Wallet, ChevronRight,
   TrendingUp, Shield, BarChart3, Calendar, Clock,
   Settings2, RefreshCw, UserPlus, UserCog,
-  HandCoins, Banknote, Percent, PiggyBank,
+  HandCoins, Banknote, Percent, PiggyBank, LogOut,
 } from 'lucide-react';
 import { ContributionsChart } from '@/components/reports/ContributionsChart';
 import { LoanDistributionChart } from '@/components/reports/LoanDistributionChart';
@@ -219,6 +219,7 @@ export default function SuperAdminDashboard() {
               { to: '/admin/reports?tab=subscriptions', icon: BarChart3, label: 'Weekly Subs Report', color: 'text-primary' },
               { to: '/admin/ledger', icon: Wallet, label: 'Financial Ledger', color: 'text-success' },
               { to: '/admin/profit-preview', icon: Percent, label: 'Profit Share Preview', color: 'text-warning' },
+              { to: '/admin/exit-settlements', icon: LogOut, label: 'Exit Settlements', color: 'text-destructive' },
               { to: '/admin/contribution-settings', icon: Settings2, label: 'Contribution Settings', color: 'text-accent' },
               { to: '/admin/cycles', icon: RefreshCw, label: 'Manage Cycles', color: 'text-info' },
             ].map((action) => (

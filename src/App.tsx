@@ -63,6 +63,7 @@ import AdminMigrationValidation from "./pages/admin/AdminMigrationValidation";
 import AdminEmergencyEventDetail from "./pages/admin/AdminEmergencyEventDetail";
 import AdminBankReconciliation from "./pages/admin/AdminBankReconciliation";
 import AdminProfitPreview from "./pages/admin/AdminProfitPreview";
+import AdminExitSettlements from "./pages/admin/AdminExitSettlements";
 
 import NotFound from "./pages/NotFound";
 
@@ -133,6 +134,7 @@ const App = () => (
             <Route path="/admin/migration-validation" element={<AdminMigrationValidation />} />
             <Route path="/admin/bank-reconciliation" element={<AdminBankReconciliation />} />
             <Route path="/admin/profit-preview" element={<AdminProfitPreview />} />
+            <Route path="/admin/exit-settlements" element={<AdminExitSettlements />} />
             <Route path="/admin/emergency-event/:eventId" element={<AdminEmergencyEventDetail />} />
             
             <Route path="*" element={<NotFound />} />

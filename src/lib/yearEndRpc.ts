@@ -10,6 +10,10 @@ interface YearEndFunctions {
     member_user_id: string; full_name: string; cycle_id: string;
     week_start_date: string; status: string;
   }[] };
+  member_register_own: { args: Record<string, never>; result: {
+    cycle_id: string; week_start_date: string; due_on: string;
+    amount_due: number; status: string;
+  }[] };
   treasurer_arrears_register: { args: Record<string, never>; result: {
     member_user_id: string; full_name: string; cycle_id: string;
     due_on: string; amount_due: number;
@@ -19,6 +23,8 @@ interface YearEndFunctions {
     amount_due: number; is_overdue: boolean;
   }[] };
   create_exit_settlement: { args: { _member_user_id: string }; result: Json };
+  acknowledge_exit_settlement: { args: { _settlement_id: string }; result: Json };
+  supersede_exit_settlement: { args: { _settlement_id: string; _reason: string }; result: Json };
   approve_slot_transfer: { args: { _transfer_id: string }; result: Json };
   reject_slot_transfer: { args: { _transfer_id: string; _reason: string }; result: Json };
   end_contribution_term: { args: Record<string, never>; result: Json };

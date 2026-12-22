@@ -8,9 +8,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMyWallet, useWalletTransactions, getWalletTransactionLabel, isWalletDebitTransaction } from '@/hooks/useWallet';
 import { formatCurrency, formatDateTime } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
-import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock, ClipboardList } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { yearEndRpc } from '@/lib/yearEndRpc';
+import { formatDate } from '@/lib/constants';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
@@ -58,6 +59,18 @@ export default function MyWallet() {
       const { data, error } = await yearEndRpc('member_catch_up', { _member_user_id: user.id });
       if (error) throw error;
       return data as { cycle_id: string; due_on: string; amount_due: number; is_overdue: boolean; week_start_date: string }[];
+    },
+    enabled: !!user?.id,
+    refetchInterval: 30000,
+  });
+
+  const { data: myRegister } = useQuery({
+    queryKey: ['my-register', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const { data, error } = await yearEndRpc('member_register_own', {});
+      if (error) throw error;
+      return data ?? [];
     },
     enabled: !!user?.id,
     refetchInterval: 30000,
@@ -144,6 +157,33 @@ export default function MyWallet() {
               </div>
             </div>
             <p className="text-[11px] text-muted-foreground mt-2">Open obligations to catch up on.</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Your register */}
+      {(myRegister?.length ?? 0) > 0 && (
+        <Card className="mb-4 animate-fade-in" style={{ animationDelay: '0.09s' }}>
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="fintech-icon-box-sm bg-muted">
+                <ClipboardList className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <h3 className="font-semibold text-sm">Your register</h3>
+            </div>
+            <div className="space-y-1.5">
+              {(myRegister ?? []).map((r) => (
+                <div key={r.cycle_id} className="flex items-center justify-between py-1.5 border-b border-border/30 last:border-0">
+                  <span className="text-xs text-muted-foreground">Week of {formatDate(r.week_start_date)}</span>
+                  <span className="text-sm font-medium">
+                    {r.status === 'paid' ? '✅ Paid'
+                      : r.status === 'default' ? '❌ Default'
+                      : r.status === 'not_due' ? '— Not due'
+                      : '🅾️ Not joined'}
+                  </span>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}
