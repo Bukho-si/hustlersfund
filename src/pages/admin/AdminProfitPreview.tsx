@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { yearEndRpc } from '@/lib/yearEndRpc';
+import { supabase } from '@/integrations/supabase/client';
 import { formatCurrency } from '@/lib/constants';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Users, HandCoins, Hourglass, TrendingUp } from 'lucide-react';
 
 interface PreviewMember {
@@ -31,10 +34,20 @@ interface Preview {
 }
 
 export default function AdminProfitPreview() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['profit-preview'],
+  const [seasonId, setSeasonId] = useState('all');
+
+  const { data: seasons } = useQuery({
+    queryKey: ['seasons-list'],
     queryFn: async () => {
-      const { data, error } = await yearEndRpc('preview_profit_distribution', {});
+      const { data } = await (supabase as any).from('seasons').select('id, label').order('created_at', { ascending: false });
+      return data ?? [];
+    },
+  });
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['profit-preview', seasonId],
+    queryFn: async () => {
+      const { data, error } = await yearEndRpc('preview_profit_distribution', { _season_id: seasonId === 'all' ? undefined : seasonId });
       if (error) throw error;
       return data as unknown as Preview;
     },
@@ -43,6 +56,20 @@ export default function AdminProfitPreview() {
   return (
     <AppLayout requireAdmin>
       <PageHeader title="Profit Share Preview" subtitle="Collected vs outstanding, projected year-end pool (preview only — nothing is paid)" showBack />
+
+      <div className="mb-4">
+        <Select value={seasonId} onValueChange={setSeasonId}>
+          <SelectTrigger className="w-full sm:w-64">
+            <SelectValue placeholder="Season" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All seasons (all-time)</SelectItem>
+            {(seasons ?? []).map((s: any) => (
+              <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {isLoading && (
         <div className="flex items-center justify-center py-12">

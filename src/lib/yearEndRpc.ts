@@ -5,7 +5,7 @@ import type { Json } from '@/integrations/supabase/types';
 // Contracts from drizzle/migrations/0005–0018 (deployed 2026-12-22).
 // The same client preserves auth/RLS and returns server errors unchanged.
 interface YearEndFunctions {
-  member_register: { args: Record<string, never>; result: {
+  member_register: { args: { _season_id?: string }; result: {
     member_user_id: string; full_name: string; cycle_id: string;
     week_start_date: string; status: string;
   }[] };
@@ -13,7 +13,7 @@ interface YearEndFunctions {
     cycle_id: string; week_start_date: string; due_on: string;
     amount_due: number; status: string;
   }[] };
-  treasurer_arrears_register: { args: Record<string, never>; result: {
+  treasurer_arrears_register: { args: { _season_id?: string }; result: {
     member_user_id: string; full_name: string; cycle_id: string;
     due_on: string; amount_due: number;
   }[] };
@@ -28,7 +28,7 @@ interface YearEndFunctions {
   reject_slot_transfer: { args: { _transfer_id: string; _reason: string }; result: Json };
   end_contribution_term: { args: Record<string, never>; result: Json };
   set_catch_up_freeze: { args: { _frozen: boolean }; result: Json };
-  preview_profit_distribution: { args: Record<string, never>; result: Json };
+  preview_profit_distribution: { args: { _season_id?: string }; result: Json };
   open_season: { args: { _label: string; _start_date: string; _weeks: number }; result: Json };
   close_season: { args: { _season_id: string }; result: Json };
   archive_completed_season: { args: { _label: string; _start_date: string; _weeks: number }; result: Json };

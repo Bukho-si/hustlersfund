@@ -1,10 +1,11 @@
 import { supabase } from '@/integrations/supabase/client';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { yearEndRpc } from '@/lib/yearEndRpc';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatCurrency, formatDate } from '@/lib/constants';
 import { Loader2 } from 'lucide-react';
 
@@ -42,13 +43,23 @@ function statusBadge(status: string) {
 const PAGE_SIZE = 1000;
 
 export function ContributionRegister() {
+  const [seasonId, setSeasonId] = useState('all');
+
+  const { data: seasons } = useQuery({
+    queryKey: ['seasons-list'],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from('seasons').select('id, label').order('created_at', { ascending: false });
+      return data ?? [];
+    },
+  });
+
   const register = useQuery({
-    queryKey: ['member-register'],
+    queryKey: ['member-register', seasonId],
     queryFn: async () => {
       // One row per member per cycle: read every page, not only the first 1,000 rows.
       const rows: RegisterRow[] = [];
       for (let from = 0; ; from += PAGE_SIZE) {
-        const { data, error } = await supabase.rpc('member_register').range(from, from + PAGE_SIZE - 1);
+        const { data, error } = await (supabase as any).rpc('member_register', { _season_id: seasonId === 'all' ? null : seasonId }).range(from, from + PAGE_SIZE - 1);
         if (error) throw error;
         rows.push(...((data ?? []) as RegisterRow[]));
         if (!data || data.length < PAGE_SIZE) return rows;
@@ -57,9 +68,9 @@ export function ContributionRegister() {
   });
 
   const arrears = useQuery({
-    queryKey: ['arrears-register'],
+    queryKey: ['arrears-register', seasonId],
     queryFn: async () => {
-      const { data, error } = await yearEndRpc('treasurer_arrears_register', {});
+      const { data, error } = await yearEndRpc('treasurer_arrears_register', { _season_id: seasonId === 'all' ? undefined : seasonId });
       if (error) throw error;
       return data as ArrearsRow[];
     },
@@ -88,11 +99,24 @@ export function ContributionRegister() {
   }, [register.data]);
 
   return (
-    <Tabs defaultValue="register">
-      <TabsList className="w-full">
-        <TabsTrigger value="register" className="flex-1">Register</TabsTrigger>
-        <TabsTrigger value="arrears" className="flex-1">Arrears</TabsTrigger>
-      </TabsList>
+    <div>
+      <Select value={seasonId} onValueChange={setSeasonId}>
+        <SelectTrigger className="w-full mb-3">
+          <SelectValue placeholder="Season" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All seasons (all-time)</SelectItem>
+          {(seasons ?? []).map((s: any) => (
+            <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Tabs defaultValue="register">
+        <TabsList className="w-full">
+          <TabsTrigger value="register" className="flex-1">Register</TabsTrigger>
+          <TabsTrigger value="arrears" className="flex-1">Arrears</TabsTrigger>
+        </TabsList>
 
       <TabsContent value="register">
         {register.isLoading ? (
@@ -151,6 +175,7 @@ export function ContributionRegister() {
           </Table>
         )}
       </TabsContent>
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }
