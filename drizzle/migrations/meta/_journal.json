@@ -127,6 +127,13 @@
       "when": 1797924295765,
       "tag": "0017_year_end_safety_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797925352791,
+      "tag": "0018_seasons",
+      "breakpoints": true
     }
   ]
 }

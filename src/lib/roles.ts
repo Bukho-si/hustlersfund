@@ -27,7 +27,8 @@ export type AdminModule =
   | 'ledger'
   | 'bank_reconciliation'
   | 'profit_preview'
-  | 'exit_settlements';
+  | 'exit_settlements'
+  | 'seasons';
 
 // Which modules each role can access
 const ROLE_MODULES: Record<string, AdminModule[]> = {
@@ -38,7 +39,7 @@ const ROLE_MODULES: Record<string, AdminModule[]> = {
     'accident_events', 'accident_payments', 'accident_reports',
     'funeral_events', 'funeral_payments', 'funeral_reports',
     'petrol_loan_reports', 'personal_loan_reports',
-    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements',
+    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements', 'seasons',
   ],
   // Legacy admin role treated as super_admin
   admin: [
@@ -48,7 +49,7 @@ const ROLE_MODULES: Record<string, AdminModule[]> = {
     'accident_events', 'accident_payments', 'accident_reports',
     'funeral_events', 'funeral_payments', 'funeral_reports',
     'petrol_loan_reports', 'personal_loan_reports',
-    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements',
+    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements', 'seasons',
   ],
   // Legacy emergency_admin gets both accident and funeral
   emergency_admin: [
@@ -109,6 +110,7 @@ export const ROUTE_MODULE_MAP: Record<string, AdminModule> = {
   '/admin/bank-reconciliation': 'bank_reconciliation',
   '/admin/profit-preview': 'profit_preview',
   '/admin/exit-settlements': 'exit_settlements',
+  '/admin/seasons': 'seasons',
 };
 
 export function getAllowedModules(roles: AppRole[]): Set<AdminModule> {

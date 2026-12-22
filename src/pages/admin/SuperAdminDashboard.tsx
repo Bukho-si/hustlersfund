@@ -220,6 +220,7 @@ export default function SuperAdminDashboard() {
               { to: '/admin/ledger', icon: Wallet, label: 'Financial Ledger', color: 'text-success' },
               { to: '/admin/profit-preview', icon: Percent, label: 'Profit Share Preview', color: 'text-warning' },
               { to: '/admin/exit-settlements', icon: LogOut, label: 'Exit Settlements', color: 'text-destructive' },
+              { to: '/admin/seasons', icon: Calendar, label: 'Seasons', color: 'text-info' },
               { to: '/admin/contribution-settings', icon: Settings2, label: 'Contribution Settings', color: 'text-accent' },
               { to: '/admin/cycles', icon: RefreshCw, label: 'Manage Cycles', color: 'text-info' },
             ].map((action) => (

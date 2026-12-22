@@ -2,7 +2,7 @@ import type { PostgrestSingleResponse } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 
-// Contracts from drizzle/migrations/0005–0017 (deployed 2026-12-22).
+// Contracts from drizzle/migrations/0005–0018 (deployed 2026-12-22).
 // The same client preserves auth/RLS and returns server errors unchanged.
 interface YearEndFunctions {
   member_register: { args: Record<string, never>; result: {
@@ -29,6 +29,8 @@ interface YearEndFunctions {
   end_contribution_term: { args: Record<string, never>; result: Json };
   set_catch_up_freeze: { args: { _frozen: boolean }; result: Json };
   preview_profit_distribution: { args: Record<string, never>; result: Json };
+  open_season: { args: { _label: string; _start_date: string; _weeks: number }; result: Json };
+  close_season: { args: { _season_id: string }; result: Json };
 }
 
 type YearEndRpc = <Name extends keyof YearEndFunctions>(
