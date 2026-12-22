@@ -95,7 +95,7 @@ export function useUpdateContributionSettings() {
       oldSettings,
       actorUserId,
     }: {
-      newSettings: Partial<Omit<ContributionSettings, 'id' | 'updated_at'>>;
+      newSettings: Partial<Omit<ContributionSettings, 'id' | 'updated_at' | 'catch_up_freeze'>>;
       oldSettings: ContributionSettings;
       actorUserId: string;
     }) => {
