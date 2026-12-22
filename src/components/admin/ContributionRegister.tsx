@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { yearEndRpc } from '@/lib/yearEndRpc';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -42,7 +42,7 @@ export function ContributionRegister() {
   const register = useQuery({
     queryKey: ['member-register'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('member_register');
+      const { data, error } = await yearEndRpc('member_register', {});
       if (error) throw error;
       return data as RegisterRow[];
     },
@@ -51,7 +51,7 @@ export function ContributionRegister() {
   const arrears = useQuery({
     queryKey: ['arrears-register'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('treasurer_arrears_register');
+      const { data, error } = await yearEndRpc('treasurer_arrears_register', {});
       if (error) throw error;
       return data as ArrearsRow[];
     },

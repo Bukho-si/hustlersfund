@@ -49,7 +49,7 @@ export async function fetchContributionSettings(): Promise<ContributionSettings>
       .eq('id', SETTINGS_ID)
       .maybeSingle();
     if (error || !data) return fallback;
-    return data as ContributionSettings;
+    return { ...fallback, ...data };
   } catch {
     return fallback;
   }
@@ -66,7 +66,7 @@ export function useContributionSettings() {
         .single();
 
       if (error) throw error;
-      return data as ContributionSettings;
+      return { ...DEFAULT_CONTRIBUTION_SETTINGS, ...data };
     },
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });

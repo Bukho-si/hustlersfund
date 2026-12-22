@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { yearEndRpc } from '@/lib/yearEndRpc';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/constants';
 import { useContributionSettings, getWeeklySubscription, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
@@ -53,7 +54,7 @@ export default function PaymentSubmit() {
     queryKey: ['my-catch-up', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await supabase.rpc('member_catch_up', { _member_user_id: user.id });
+      const { data, error } = await yearEndRpc('member_catch_up', { _member_user_id: user.id });
       if (error) throw error;
       return data as { amount_due: number }[];
     },

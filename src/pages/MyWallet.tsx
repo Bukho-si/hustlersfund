@@ -10,6 +10,7 @@ import { formatCurrency, formatDateTime } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
 import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { yearEndRpc } from '@/lib/yearEndRpc';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
@@ -54,7 +55,7 @@ export default function MyWallet() {
     queryKey: ['my-catch-up', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await supabase.rpc('member_catch_up', { _member_user_id: user.id });
+      const { data, error } = await yearEndRpc('member_catch_up', { _member_user_id: user.id });
       if (error) throw error;
       return data as { cycle_id: string; due_on: string; amount_due: number; is_overdue: boolean; week_start_date: string }[];
     },

@@ -7,3 +7,4 @@
 - Pending slot transfers have no financial effect until an atomic, dual-approved database function completes them.
 - `deeptask.md` tracks year-end implementation status; `docs/YEAR_END_SETTLEMENT.md` records the business rules.
 - Database integration tests run only with `YEAR_END_TEST_DB_ISOLATED=true` and must refuse the app database (`VITE_SUPABASE_URL`); the sandbox holds a live service key, so an unguarded suite writes to production.
+- Pending year-end RPC contracts live in `src/lib/yearEndRpc.ts`, derived from Drizzle SQL and using the existing authenticated client; generated types describe deployed schema only, and missing-function errors must never become successful financial results.

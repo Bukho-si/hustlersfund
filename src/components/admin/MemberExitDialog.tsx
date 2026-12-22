@@ -5,6 +5,7 @@ import {
   DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
+import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatCurrency } from '@/lib/constants';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, FileDown, LogOut, Save } from 'lucide-react';
@@ -70,7 +71,7 @@ export function MemberExitDialog({ member }: Props) {
   const createSettlement = async () => {
     setCreating(true);
     try {
-      const { data, error } = await supabase.rpc('create_exit_settlement', { _member_user_id: member.user_id });
+      const { data, error } = await yearEndRpc('create_exit_settlement', { _member_user_id: member.user_id });
       if (error) throw error;
       const result = data as { reference?: string } | null;
       setReference(result?.reference ?? null);

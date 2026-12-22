@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatCurrency, formatDate } from '@/lib/constants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
@@ -60,6 +61,8 @@ export function SlotTransfersManager() {
 
       return (transfers ?? []).map((t) => ({
         ...t,
+        rejection_reason: 'rejection_reason' in t && typeof t.rejection_reason === 'string'
+          ? t.rejection_reason : null,
         fromName: nameMap.get(t.from_member_user_id) ?? 'Unknown',
         toName: nameMap.get(t.to_member_user_id) ?? 'Unknown',
       }));
@@ -71,7 +74,7 @@ export function SlotTransfersManager() {
   const approve = async (id: string) => {
     setProcessingId(id);
     try {
-      const { data, error } = await supabase.rpc('approve_slot_transfer', { _transfer_id: id });
+      const { data, error } = await yearEndRpc('approve_slot_transfer', { _transfer_id: id });
       if (error) throw error;
       const result = data as { approved?: boolean } | null;
       toast({
@@ -92,7 +95,7 @@ export function SlotTransfersManager() {
     if (!rejectId) return;
     setProcessingId(rejectId);
     try {
-      const { error } = await supabase.rpc('reject_slot_transfer', {
+      const { error } = await yearEndRpc('reject_slot_transfer', {
         _transfer_id: rejectId,
         _reason: rejectReason.trim(),
       });

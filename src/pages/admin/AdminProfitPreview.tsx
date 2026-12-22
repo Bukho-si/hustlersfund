@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { supabase } from '@/integrations/supabase/client';
+import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatCurrency } from '@/lib/constants';
 import { Loader2, PieChart, Users } from 'lucide-react';
 
@@ -29,7 +29,7 @@ export default function AdminProfitPreview() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['profit-preview'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('preview_profit_distribution');
+      const { data, error } = await yearEndRpc('preview_profit_distribution', {});
       if (error) throw error;
       return data as unknown as Preview;
     },

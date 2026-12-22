@@ -19,6 +19,7 @@
  import { useToast } from '@/hooks/use-toast';
  import { useQueryClient } from '@tanstack/react-query';
  import { supabase } from '@/integrations/supabase/client';
+ import { yearEndRpc } from '@/lib/yearEndRpc';
  import { useContributionSettings } from '@/hooks/useContributionSettings';
  import { ContributionRegister } from '@/components/admin/ContributionRegister';
  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -88,7 +89,7 @@
    const handleEndTerm = async () => {
      setEnding(true);
      try {
-       const { data, error } = await supabase.rpc('end_contribution_term');
+       const { data, error } = await yearEndRpc('end_contribution_term', {});
        if (error) throw error;
        const result = data as { cycles_closed?: number; arrears_notified?: number } | null;
        toast({
@@ -107,7 +108,7 @@
    const toggleFreeze = async () => {
      setTogglingFreeze(true);
      try {
-       const { error } = await supabase.rpc('set_catch_up_freeze', { _frozen: !settings.catch_up_freeze });
+       const { error } = await yearEndRpc('set_catch_up_freeze', { _frozen: !settings.catch_up_freeze });
        if (error) throw error;
        toast({ title: settings.catch_up_freeze ? 'Contributions unfrozen' : 'Contributions frozen' });
        queryClient.invalidateQueries({ queryKey: ['contribution-settings'] });
