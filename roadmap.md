@@ -1,5 +1,7 @@
 # Year-end loan correction
 
+- [ ] Review DeepSeek’s season implementation against the approved plan once its handover is complete; verify deployment, member opt-in, all season controls, R0 opening savings and preserved debt without live financial resets.
+
 - [x] Fix personal-loan interest and repayment calculations so balances and statuses stay consistent.
 - [x] Add an admin loan-by-loan schedule showing due dates, missed months, monthly interest and repayments.
 - [x] Verify the calculations against existing loans without silently changing historical member balances.
