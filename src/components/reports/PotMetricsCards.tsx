@@ -1,6 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { usePotMetrics } from '@/hooks/usePotMetrics';
 import { formatCurrency } from '@/lib/constants';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PiggyBank, Banknote, HandCoins, Percent, Wallet } from 'lucide-react';
 
 function Stat({ label, value, icon: Icon, accent }: {
@@ -27,7 +31,17 @@ function Stat({ label, value, icon: Icon, accent }: {
  * separately. No cross-contamination between pots.
  */
 export function PotMetricsCards() {
-  const { data: m, isLoading } = usePotMetrics();
+  const [seasonId, setSeasonId] = useState('all');
+
+  const { data: seasons } = useQuery({
+    queryKey: ['seasons-list'],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from('seasons').select('id, label').order('created_at', { ascending: false });
+      return data ?? [];
+    },
+  });
+
+  const { data: m, isLoading } = usePotMetrics(seasonId);
 
   if (isLoading || !m) {
     return (
@@ -43,6 +57,18 @@ export function PotMetricsCards() {
 
   return (
     <div className="space-y-6">
+      <Select value={seasonId} onValueChange={setSeasonId}>
+        <SelectTrigger className="w-full sm:w-64">
+          <SelectValue placeholder="Season" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All seasons (all-time)</SelectItem>
+          {(seasons ?? []).map((s: any) => (
+            <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
       <div>
         <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
           <PiggyBank className="h-4 w-4 text-success" /> Savings pot (weekly subscriptions)

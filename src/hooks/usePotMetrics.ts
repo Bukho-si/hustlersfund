@@ -30,14 +30,22 @@ export interface PotMetrics {
 
 const LOAN_STATUSES: Array<'approved' | 'disbursed' | 'repaid'> = ['approved', 'disbursed', 'repaid'];
 
-export function usePotMetrics() {
+export function usePotMetrics(seasonId?: string) {
   return useQuery({
-    queryKey: ['pot-metrics'],
+    queryKey: ['pot-metrics', seasonId],
     queryFn: async (): Promise<PotMetrics> => {
+      const scoped = seasonId && seasonId !== 'all';
+      let paymentsQ: any = supabase.from('payments').select('base_amount').eq('status', 'verified');
+      let loansQ: any = supabase.from('loans').select('id, type, amount, interest_amount, outstanding_balance').in('status', LOAN_STATUSES);
+      let repaymentsQ: any = supabase.from('loan_repayments').select('amount, interest_amount, principal_amount, penalty_amount, source, loans(type)');
+      if (scoped) {
+        paymentsQ = paymentsQ.eq('season_id', seasonId);
+        loansQ = loansQ.eq('season_id', seasonId);
+        repaymentsQ = repaymentsQ.eq('season_id', seasonId);
+      }
+
       const [paymentsRes, loansRes, repaymentsRes] = await Promise.all([
-        supabase.from('payments').select('base_amount').eq('status', 'verified'),
-        supabase.from('loans').select('id, type, amount, interest_amount, outstanding_balance').in('status', LOAN_STATUSES),
-        supabase.from('loan_repayments').select('amount, interest_amount, principal_amount, penalty_amount, source, loans(type)'),
+        paymentsQ, loansQ, repaymentsQ,
       ]);
 
       if (paymentsRes.error) throw paymentsRes.error;
