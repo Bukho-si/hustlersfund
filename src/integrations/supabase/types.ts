@@ -1416,6 +1416,16 @@ export type Database = {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
       }
+      member_catch_up: {
+        Args: { _member_user_id: string }
+        Returns: {
+          amount_due: number
+          cycle_id: string
+          due_on: string
+          is_overdue: boolean
+          week_start_date: string
+        }[]
+      }
       preview_profit_distribution: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1458,6 +1468,16 @@ export type Database = {
       supersede_exit_settlement: {
         Args: { _reason: string; _settlement_id: string }
         Returns: Json
+      }
+      treasurer_arrears_register: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_due: number
+          cycle_id: string
+          due_on: string
+          full_name: string
+          member_user_id: string
+        }[]
       }
       write_off_loan: {
         Args: { _loan_id: string; _reason: string }
