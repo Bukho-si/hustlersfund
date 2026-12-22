@@ -18,7 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatCurrency, formatDate } from '@/lib/constants';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CalendarPlus, Lock, Archive, Eye } from 'lucide-react';
+import { Loader2, CalendarPlus, Lock, Archive, Eye, Users } from 'lucide-react';
 
 interface Season {
   id: string;
@@ -49,6 +49,7 @@ export default function AdminSeasons() {
   const [closeSeason, setCloseSeason] = useState<Season | null>(null);
   const [closing, setClosing] = useState(false);
   const [viewRecord, setViewRecord] = useState<SeasonRecord | null>(null);
+  const [enrolSeason, setEnrolSeason] = useState<Season | null>(null);
 
   const { data: seasons, isLoading } = useQuery({
     queryKey: ['seasons'],
@@ -114,6 +115,19 @@ export default function AdminSeasons() {
 
   const recordFor = (seasonId: string) => (records ?? []).find((r) => r.season_id === seasonId);
 
+  const { data: enrolments } = useQuery({
+    queryKey: ['season-enrolments', enrolSeason?.id],
+    queryFn: async () => {
+      if (!enrolSeason?.id) return [];
+      const { data } = await (supabase as any).from('season_enrolments').select('*').eq('season_id', enrolSeason.id);
+      const ids = [...new Set((data ?? []).map((e: any) => e.member_user_id))] as string[];
+      const { data: profiles } = await supabase.from('member_profiles').select('user_id, full_name').in('user_id', ids);
+      const nameMap = new Map((profiles ?? []).map((p: any) => [p.user_id, p.full_name]));
+      return (data ?? []).map((e: any) => ({ ...e, memberName: nameMap.get(e.member_user_id) ?? 'Unknown' }));
+    },
+    enabled: !!enrolSeason?.id,
+  });
+
   return (
     <AppLayout requireAdmin>
       <PageHeader
@@ -150,6 +164,10 @@ export default function AdminSeasons() {
                         <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setCloseSeason(s)}>
                           <Lock className="h-3 w-3 mr-1" />
                           End Season
+                        </Button>
+                        <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setEnrolSeason(s)}>
+                          <Users className="h-3 w-3 mr-1" />
+                          Enrolments
                         </Button>
                       </>
                     ) : (
@@ -264,6 +282,30 @@ export default function AdminSeasons() {
                   ))}
                 </div>
               </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Enrolments dialog */}
+      <Dialog open={!!enrolSeason} onOpenChange={(open) => !open && setEnrolSeason(null)}>
+        <DialogContent className="sm:max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-accent" />
+              Enrolments — {enrolSeason?.label}
+            </DialogTitle>
+          </DialogHeader>
+          {(enrolments ?? []).length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">No members have joined yet.</p>
+          ) : (
+            <div className="space-y-1.5">
+              {(enrolments ?? []).map((e: any) => (
+                <div key={e.id} className="flex justify-between border-b border-border/30 py-1.5 text-sm">
+                  <span className="font-medium">{e.memberName}</span>
+                  <span className="text-muted-foreground">{e.slots} slot{e.slots > 1 ? 's' : ''}</span>
+                </div>
+              ))}
             </div>
           )}
         </DialogContent>

@@ -12,6 +12,7 @@ import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCirc
 import { supabase } from '@/integrations/supabase/client';
 import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatDate } from '@/lib/constants';
+import { MySeasonCard } from '@/components/MySeasonCard';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
@@ -124,6 +125,9 @@ export default function MyWallet() {
           <p className="text-primary-foreground/40 text-[11px] mt-2">Verified savings — loans, fees and emergency are separate</p>
         </CardContent>
       </Card>
+
+      {/* My Season */}
+      <MySeasonCard />
 
       {/* Advance Credit (paid ahead) */}
       {(wallet?.advance_credit || 0) > 0 && (
