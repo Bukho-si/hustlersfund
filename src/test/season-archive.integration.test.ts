@@ -1,0 +1,114 @@
+/**
+ * Season archive / opening boundary — integration tests (delivery order #1).
+ * Runs only against an isolated DB (YEAR_END_TEST_DB_ISOLATED=true) and refuses
+ * the live app database. Skips otherwise.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+const url = process.env.SUPABASE_URL;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const appUrl = process.env.VITE_SUPABASE_URL;
+
+const strip = (v: string) => v.replace(/\/+$/, '').toLowerCase();
+const pointsAtApp = Boolean(url && appUrl && strip(url) === strip(appUrl));
+const isolated = process.env.YEAR_END_TEST_DB_ISOLATED === 'true';
+const ready = Boolean(url && serviceKey && anonKey && isolated && !pointsAtApp);
+
+const service: SupabaseClient | null = ready
+  ? createClient(url!, serviceKey!, { auth: { autoRefreshToken: false, persistSession: false } })
+  : null;
+
+const PASSWORD = 'season-test-password-1234';
+const createdUsers: string[] = [];
+
+async function makeAdmin(): Promise<SupabaseClient> {
+  const email = `season-admin-${Date.now()}@example.com`;
+  const { data } = await service!.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+  const uid = data.user.id;
+  createdUsers.push(uid);
+  await service!.from('member_profiles').insert({ user_id: uid, full_name: 'Season Admin', status: 'active', membership_slots: 1 });
+  await service!.from('member_wallets').insert({ member_user_id: uid, contribution_balance: 0 });
+  await service!.from('user_roles').insert({ user_id: uid, role: 'super_admin' });
+
+  const anon = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const { data: sess } = await anon.auth.signInWithPassword({ email, password: PASSWORD });
+  return createClient(url!, anonKey!, {
+    global: { headers: { Authorization: `Bearer ${sess.session.access_token}` } },
+    auth: { persistSession: false },
+  });
+}
+
+async function makeMemberWithSavingsAndLoan(savings: number, loanOutstanding: number): Promise<string> {
+  const email = `season-member-${Date.now()}@example.com`;
+  const { data } = await service!.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+  const uid = data.user.id;
+  createdUsers.push(uid);
+  await service!.from('member_profiles').insert({ user_id: uid, full_name: 'Season Member', status: 'active', membership_slots: 1 });
+  await service!.from('member_wallets').insert({ member_user_id: uid, contribution_balance: savings });
+  await service!.from('loans').insert({
+    member_user_id: uid, type: 'personal', amount: 2000, interest_amount: 300,
+    total_repayable: 2300, outstanding_balance: loanOutstanding, status: 'approved',
+  });
+  return uid;
+}
+
+async function safe(p: PromiseLike<unknown>) {
+  try { await p; } catch { /* cleanup */ }
+}
+
+describe.skipIf(!ready)('season archive / opening boundary', () => {
+  let admin: SupabaseClient;
+  let memberId: string;
+
+  beforeAll(async () => {
+    admin = await makeAdmin();
+    memberId = await makeMemberWithSavingsAndLoan(1000, 2300);
+  });
+
+  afterAll(async () => {
+    if (!service) return;
+    for (const uid of createdUsers) {
+      const { data: loans } = await service.from('loans').select('id').eq('member_user_id', uid);
+      await safe(service.from('loan_repayments').delete().in('loan_id', (loans ?? []).map((l) => l.id)));
+      await safe(service.from('loans').delete().eq('member_user_id', uid));
+      await safe(service.from('member_wallets').delete().eq('member_user_id', uid));
+      await safe(service.from('member_profiles').delete().eq('user_id', uid));
+      await safe(service.from('user_roles').delete().eq('user_id', uid));
+      await safe(service.auth.admin.deleteUser(uid));
+    }
+    await safe(service.from('season_records').delete().neq('id', '00000000-0000-0000-0000-000000000000'));
+    await safe(service.from('seasons').delete().neq('id', '00000000-0000-0000-0000-000000000000'));
+  });
+
+  it('rejects a non-February start', async () => {
+    const { error } = await admin.rpc('archive_completed_season', { _label: '2027 Season', _start_date: '2027-03-01', _weeks: 40 });
+    expect(error).not.toBeNull();
+  });
+
+  it('rejects weeks outside 38–42', async () => {
+    const low = await admin.rpc('archive_completed_season', { _label: '2027 Season', _start_date: '2027-02-01', _weeks: 37 });
+    expect(low.error).not.toBeNull();
+    const high = await admin.rpc('archive_completed_season', { _label: '2027 Season', _start_date: '2027-02-01', _weeks: 43 });
+    expect(high.error).not.toBeNull();
+  });
+
+  it('resets savings to R0 and keeps debt, exactly once', async () => {
+    const { data, error } = await admin.rpc('archive_completed_season', { _label: '2027 Season', _start_date: '2027-02-01', _weeks: 40 });
+    expect(error).toBeNull();
+    expect(data.season_id).toBeTruthy();
+
+    const { data: wallet } = await service!.from('member_wallets').select('contribution_balance, advance_credit').eq('member_user_id', memberId).single();
+    expect(Number(wallet.contribution_balance)).toBe(0);
+    expect(Number(wallet.advance_credit)).toBe(0);
+
+    const { data: loans } = await service!.from('loans').select('outstanding_balance').eq('member_user_id', memberId);
+    expect(loans?.length).toBe(1);
+    expect(Number(loans![0].outstanding_balance)).toBe(2300);
+
+    // Exactly once: a second archive must be rejected while a season is active.
+    const second = await admin.rpc('archive_completed_season', { _label: '2028 Season', _start_date: '2028-02-01', _weeks: 40 });
+    expect(second.error).not.toBeNull();
+  });
+});

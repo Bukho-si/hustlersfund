@@ -134,6 +134,13 @@
       "when": 1797925352791,
       "tag": "0018_seasons",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797927084403,
+      "tag": "0019_season_schema_and_archive",
+      "breakpoints": true
     }
   ]
 }
