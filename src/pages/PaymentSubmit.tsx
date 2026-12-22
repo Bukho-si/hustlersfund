@@ -45,6 +45,7 @@ export default function PaymentSubmit() {
   const [joiningFeePaidTotal, setJoiningFeePaidTotal] = useState(0);
   const [isJoiningFeeOnlyWeek, setIsJoiningFeeOnlyWeek] = useState(false);
   const [currentCycleId, setCurrentCycleId] = useState<string | null>(null);
+  const [cycleLoaded, setCycleLoaded] = useState(false);
   const [loanInterest, setLoanInterest] = useState(loanInterestParam);
   const [hasExistingPayment, setHasExistingPayment] = useState(false);
   // null means untouched: follow the slot-based due as profile/settings load.
@@ -52,11 +53,11 @@ export default function PaymentSubmit() {
 
   // Active season + this member's opt-in enrolment (new season model).
   const { data: activeSeason } = useQuery({
-    queryKey: ['active-season'],
+    queryKey: ['payment-active-season'],
     queryFn: async () => {
       const { data } = await (supabase as any)
         .from('seasons')
-        .select('id')
+        .select('id, label, start_date')
         .eq('status', 'active')
         .order('created_at', { ascending: false })
         .limit(1)
@@ -91,12 +92,14 @@ export default function PaymentSubmit() {
       if (error) throw error;
       return data as { amount_due: number }[];
     },
-    enabled: !!user?.id,
+    enabled: !!user?.id && activeSeason !== undefined,
   });
   const outstanding = (catchUp ?? []).reduce((s, o) => s + Number(o.amount_due || 0), 0);
 
   // No enrolment in an open season means no subscription obligation.
   const showSubscriptionGate = !isLoanRepayment && !!activeSeason?.id && enrolment === null;
+  const showCycleGate = !isLoanRepayment && !!activeSeason?.id && cycleLoaded && !currentCycleId;
+  const subscriptionBlocked = showSubscriptionGate || showCycleGate;
 
   useEffect(() => {
     if (user) {
@@ -123,13 +126,25 @@ export default function PaymentSubmit() {
   }, [isLoanRepayment, loanInterestParam, loanId]);
 
   const checkCurrentCycle = async () => {
-    const { data: cycle } = await supabase
+    setCycleLoaded(false);
+    setCurrentCycleId(null);
+    setHasExistingPayment(false);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+    const { data: cycle, error } = await supabase
       .from('contribution_cycles')
       .select('id, week_start_date')
       .eq('is_closed', false)
+      .lte('week_start_date', today)
+      .gte('week_end_date', today)
       .order('week_start_date', { ascending: false })
       .limit(1)
       .maybeSingle();
+
+    if (error) {
+      toast({ title: 'Could not load the contribution week', description: error.message, variant: 'destructive' });
+      setCycleLoaded(true);
+      return;
+    }
 
     if (cycle) {
       setCurrentCycleId(cycle.id);
@@ -149,6 +164,7 @@ export default function PaymentSubmit() {
         setHasExistingPayment(!!existing);
       }
     }
+    setCycleLoaded(true);
   };
 
   const checkProfileAndDues = async () => {
@@ -193,7 +209,7 @@ export default function PaymentSubmit() {
     baseAmount = isJoiningFeeOnlyWeek
       ? 0
       : (weeklyAmount !== '' ? (parseFloat(weeklyAmount) || 0) : slotDue);
-    joiningFeeAmount = getJoiningFeeRemaining(membershipSlots, joiningFeePaidTotal, settings);
+    joiningFeeAmount = getJoiningFeeRemaining(effectiveSlots, joiningFeePaidTotal, settings);
     totalAmount = baseAmount + joiningFeeAmount + cashFeeAmount;
   }
 
@@ -237,6 +253,16 @@ export default function PaymentSubmit() {
       return;
     }
     
+    if (showSubscriptionGate) {
+      toast({ title: 'Join the season first', description: 'No subscription is owed until you opt in.', variant: 'destructive' });
+      return;
+    }
+
+    if (!isLoanRepayment && !currentCycleId) {
+      toast({ title: 'No open contribution week', description: 'Loan repayments remain available separately.', variant: 'destructive' });
+      return;
+    }
+
     if (!proofFile) {
       toast({
         title: 'Proof required',
@@ -342,6 +368,23 @@ export default function PaymentSubmit() {
                 <Link to="/wallet" className="inline-block mt-2 text-xs font-medium underline underline-offset-2 hover:text-warning/90">
                   Go to My Season →
                 </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* No current contribution week */}
+        {showCycleGate && !showSubscriptionGate && (
+          <Card className="border-info">
+            <CardContent className="p-4 flex items-start gap-2 text-info">
+              <Info className="h-5 w-5 mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium">No open contribution week</p>
+                <p className="text-info/80 text-xs">
+                  {activeSeason?.start_date && activeSeason.start_date > new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' })
+                    ? `${activeSeason.label} starts on ${activeSeason.start_date}. Loan repayments remain available.`
+                    : 'Contact an officer if you need to catch up on a closed week.'}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -489,10 +532,14 @@ export default function PaymentSubmit() {
                 )}
 
                 <div className="space-y-2 text-sm">
-                  {showSubscriptionGate && (
-                    <p className="text-sm text-muted-foreground py-2">Join your season first to make a subscription payment.</p>
+                  {subscriptionBlocked && (
+                    <p className="text-sm text-muted-foreground py-2">
+                      {showSubscriptionGate
+                        ? 'Join your season first to make a subscription payment.'
+                        : 'There is no open contribution week for a subscription payment.'}
+                    </p>
                   )}
-                  {!showSubscriptionGate && !isJoiningFeeOnlyWeek && (
+                  {!subscriptionBlocked && !isJoiningFeeOnlyWeek && (
                     <>
                       {/* Quick amounts — derived from settings and the member's real arrears */}
                       <div className="flex flex-wrap gap-2">
@@ -543,31 +590,31 @@ export default function PaymentSubmit() {
                       </div>
                     </>
                   )}
-                  {!showSubscriptionGate && joiningFeeAmount > 0 && (
+                  {!subscriptionBlocked && joiningFeeAmount > 0 && (
                     <div className="flex justify-between text-accent">
                       <div className="flex flex-col">
                         <span>Joining fee {isJoiningFeeOnlyWeek ? '' : '(remaining)'}</span>
-                        {membershipSlots > 1 && (
-                          <span className="text-xs text-accent/70">R{settings.joining_fee_amount} × {membershipSlots} total</span>
+                        {effectiveSlots > 1 && (
+                          <span className="text-xs text-accent/70">R{settings.joining_fee_amount} × {effectiveSlots} total</span>
                         )}
                       </div>
                       <span>{formatCurrency(joiningFeeAmount)}</span>
                     </div>
                   )}
-                  {!showSubscriptionGate && joiningFeeAmount === 0 && isJoiningFeeOnlyWeek && (
+                  {!subscriptionBlocked && joiningFeeAmount === 0 && isJoiningFeeOnlyWeek && (
                     <div className="flex justify-between text-success">
                       <span>Joining fee</span>
                       <span>Paid ✓</span>
                     </div>
                   )}
-                  {!showSubscriptionGate && method === 'cash_atm' && (
+                  {!subscriptionBlocked && method === 'cash_atm' && (
                     <div className="flex justify-between text-muted-foreground">
                       <span>Cash/ATM processing fee</span>
                       <span>{formatCurrency(cashFeeAmount)}</span>
                     </div>
                   )}
                   {/* Emergency dues are paid separately via the Emergency tab */}
-                  {!showSubscriptionGate && (
+                  {!subscriptionBlocked && (
                     <div className="flex justify-between font-bold text-lg pt-3 border-t">
                       <span>Total</span>
                       <span className="text-accent">{formatCurrency(totalAmount)}</span>
@@ -642,7 +689,7 @@ export default function PaymentSubmit() {
         <Button 
           type="submit" 
           className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
-          disabled={isSubmitting || (hasExistingPayment && !isLoanRepayment) || (settings.catch_up_freeze && !isLoanRepayment) || showSubscriptionGate}
+          disabled={isSubmitting || (hasExistingPayment && !isLoanRepayment) || (settings.catch_up_freeze && !isLoanRepayment) || subscriptionBlocked}
         >
           {isSubmitting ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -652,6 +699,8 @@ export default function PaymentSubmit() {
             'Already Submitted'
           ) : showSubscriptionGate ? (
             'Join Season First'
+          ) : showCycleGate ? (
+            'No Open Contribution Week'
           ) : (
             `Submit Payment (${formatCurrency(totalAmount)})`
           )}

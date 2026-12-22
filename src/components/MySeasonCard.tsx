@@ -114,6 +114,7 @@ export function MySeasonCard() {
             <p className="text-xs text-muted-foreground">
               {season.label} · {formatDate(season.start_date)} → {formatDate(season.end_date)} · {season.weeks} weeks
             </p>
+            <p className="text-xs text-muted-foreground mt-1">Weekly deadline: Wednesday 23:59 (SAST)</p>
           </div>
         </div>
 
@@ -152,7 +153,7 @@ export function MySeasonCard() {
                 <span>Your weekly total</span>
                 <span className="text-accent">{formatCurrency(weeklyTotal)}</span>
               </div>
-              <Button size="sm" className="w-full" onClick={join} disabled={joining}>
+              <Button size="sm" className="w-full" onClick={join} disabled={joining || parseInt(slots, 10) < 1}>
                 {joining ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CalendarDays className="h-3 w-3 mr-1" />}
                 Join Season
               </Button>

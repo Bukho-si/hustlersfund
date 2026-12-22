@@ -42,10 +42,12 @@ export default function AdminSeasons() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [openDialog, setOpenDialog] = useState(false);
+  const [archiveDialog, setArchiveDialog] = useState(false);
   const [label, setLabel] = useState('');
   const [startDate, setStartDate] = useState('');
   const [weeks, setWeeks] = useState('40');
   const [opening, setOpening] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [closeSeason, setCloseSeason] = useState<Season | null>(null);
   const [closing, setClosing] = useState(false);
   const [viewRecord, setViewRecord] = useState<SeasonRecord | null>(null);
@@ -97,8 +99,41 @@ export default function AdminSeasons() {
     }
   };
 
+  const archiveAndOpen = async () => {
+    setArchiving(true);
+    try {
+      const { error } = await yearEndRpc('archive_completed_season', {
+        _label: '2027 Season',
+        _start_date: '2027-02-01',
+        _weeks: 40,
+      });
+      if (error) throw error;
+      toast({
+        title: '2026 archived; 2027 opened',
+        description: 'Savings now start at R0. Existing loan debt is unchanged.',
+      });
+      setArchiveDialog(false);
+      refresh();
+    } catch (err: any) {
+      toast({ title: 'Could not archive 2026', description: err.message, variant: 'destructive' });
+    } finally {
+      setArchiving(false);
+    }
+  };
+
+  const { data: closeReview, isLoading: closeReviewLoading } = useQuery({
+    queryKey: ['season-close-review', closeSeason?.id],
+    queryFn: async () => {
+      if (!closeSeason?.id) return null;
+      const { data, error } = await yearEndRpc('close_season_review', { _season_id: closeSeason.id });
+      if (error) throw error;
+      return data as { blocked: boolean; blockers: { type: string; count: number; reason: string }[] };
+    },
+    enabled: !!closeSeason?.id,
+  });
+
   const confirmClose = async () => {
-    if (!closeSeason) return;
+    if (!closeSeason || closeReview?.blocked) return;
     setClosing(true);
     try {
       const { error } = await yearEndRpc('close_season', { _season_id: closeSeason.id });
@@ -134,7 +169,11 @@ export default function AdminSeasons() {
         title="Seasons"
         subtitle="Define the contribution season and preserve the annual record"
         action={
-          <Button size="sm" onClick={() => setOpenDialog(true)}>
+          <Button
+            size="sm"
+            onClick={() => setOpenDialog(true)}
+            disabled={(seasons ?? []).some((s) => s.status === 'active')}
+          >
             <CalendarPlus className="h-4 w-4 mr-1" />
             Open Season
           </Button>
@@ -144,7 +183,30 @@ export default function AdminSeasons() {
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : (seasons ?? []).length === 0 ? (
-        <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">No seasons yet — open one to begin.</CardContent></Card>
+        <Card className="border-accent/30">
+          <CardContent className="p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="fintech-icon-box-sm bg-accent/10">
+                <Archive className="h-4 w-4 text-accent" />
+              </div>
+              <div>
+                <h2 className="font-semibold">Preserve 2026 before opening 2027</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Create a read-only 2026 record, then open 2027 with fresh savings and unchanged loan debt.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-xl bg-muted/50 p-4 text-sm grid grid-cols-3 gap-3">
+              <div><p className="text-xs text-muted-foreground">New season</p><p className="font-semibold">2027</p></div>
+              <div><p className="text-xs text-muted-foreground">Starts</p><p className="font-semibold">1 Feb 2027</p></div>
+              <div><p className="text-xs text-muted-foreground">Duration</p><p className="font-semibold">40 weeks</p></div>
+            </div>
+            <Button className="w-full" onClick={() => setArchiveDialog(true)}>
+              <Archive className="h-4 w-4 mr-2" />
+              Review 2026 Archive
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="space-y-3">
           {(seasons ?? []).map((s) => (
@@ -189,6 +251,38 @@ export default function AdminSeasons() {
         </div>
       )}
 
+      {/* One-time completed-year archive and new-season opening */}
+      <AlertDialog open={archiveDialog} onOpenChange={setArchiveDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive 2026 and open 2027?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3">
+                <p>
+                  This preserves every member’s recorded 2026 savings and debt in a closed annual record.
+                  It does not claim that payouts were made.
+                </p>
+                <div className="rounded-lg bg-muted/50 p-3 text-sm text-foreground">
+                  <p><strong>2027 Season:</strong> 1 February 2027 · 40 contribution weeks</p>
+                  <p><strong>Opening savings:</strong> R0 for every wallet</p>
+                  <p><strong>Existing loans:</strong> remain owed and visible</p>
+                  <p><strong>Joining:</strong> each member opts in and confirms their slots</p>
+                </div>
+                <p className="text-destructive">
+                  Current savings and advance-week coverage will move into the 2026 archive. This cannot be undone.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={archiving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={archiveAndOpen} disabled={archiving}>
+              {archiving ? 'Archiving…' : 'Archive 2026 & Open 2027'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Open Season dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
         <DialogContent className="sm:max-w-md">
@@ -210,7 +304,7 @@ export default function AdminSeasons() {
               </div>
               <div className="space-y-1.5">
                 <Label>Weeks</Label>
-                <Input type="number" min="1" value={weeks} onChange={(e) => setWeeks(e.target.value)} placeholder="40" />
+                <Input type="number" min="38" max="42" value={weeks} onChange={(e) => setWeeks(e.target.value)} placeholder="40" />
               </div>
             </div>
           </div>
@@ -229,14 +323,30 @@ export default function AdminSeasons() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>End season & preserve record?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This closes "{closeSeason?.label}" and writes an immutable annual record
-              (balances, loans, collected interest/penalties, member snapshot). It cannot be undone.
+            <AlertDialogDescription asChild>
+              <div className="space-y-3">
+                <p>
+                  Closing "{closeSeason?.label}" locks its contribution weeks and writes an annual record.
+                  It does not claim that payouts were made.
+                </p>
+                {closeReviewLoading ? (
+                  <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Checking closure requirements…</p>
+                ) : closeReview?.blocked ? (
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+                    <p className="font-medium text-destructive">Closure is blocked</p>
+                    <ul className="list-disc pl-5 mt-2 space-y-1 text-foreground">
+                      {closeReview.blockers.map((b) => <li key={b.type}>{b.reason} ({b.count})</li>)}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="text-success">Review clear. This season can be closed.</p>
+                )}
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={closing}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmClose} disabled={closing}>
+            <AlertDialogAction onClick={confirmClose} disabled={closing || closeReviewLoading || closeReview?.blocked}>
               {closing ? 'Closing…' : 'End Season'}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -267,10 +377,19 @@ export default function AdminSeasons() {
                 ].map(([k, v]) => (
                   <div key={k as string} className="rounded-lg bg-muted/50 p-3">
                     <p className="text-xs text-muted-foreground">{k}</p>
-                    <p className="font-semibold">{typeof v === 'number' ? formatCurrency(v) : String(v)}</p>
+                    <p className="font-semibold">
+                      {typeof v === 'number' && !['Active members', 'Total cycles'].includes(k as string)
+                        ? formatCurrency(v)
+                        : String(v)}
+                    </p>
                   </div>
                 ))}
               </div>
+              {viewRecord.snapshot.note && (
+                <p className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+                  {viewRecord.snapshot.note}
+                </p>
+              )}
               <div>
                 <p className="text-xs text-muted-foreground mb-2">Members</p>
                 <div className="space-y-1.5">

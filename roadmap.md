@@ -1,6 +1,8 @@
 # Year-end loan correction
 
-- [ ] Review DeepSeek’s season implementation against the approved plan once its handover is complete; verify deployment, member opt-in, all season controls, R0 opening savings and preserved debt without live financial resets.
+- [x] Apply the reviewed season schema with opt-in, Wednesday-deadline, closed-period and payment safeguards.
+- [x] Archive the existing records under a closed 2026 season and open 2027 on 1 February for 40 weeks; verify R0 current savings and unchanged loan debt.
+- [x] Finish the archive/season UI, verify member and official screens, and run tests.
 
 - [x] Fix personal-loan interest and repayment calculations so balances and statuses stay consistent.
 - [x] Add an admin loan-by-loan schedule showing due dates, missed months, monthly interest and repayments.

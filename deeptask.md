@@ -258,5 +258,26 @@ Still open:
 - [ ] `approve_slot_transfer`: reject self-transfers and inactive recipients.
 - [ ] Profit preview shows R0 collected because historical repayments were backfilled as principal (§2.4); label suspended members correctly instead of "member exited".
 - [ ] No obligations exist for past cycles, so the register shows "not joined" until the first new cycle is created.
-- [ ] `catch_up_freeze` is enforced only in the payment screen, not in the database.
+
+## Season archive and 2027 opening — 22 Dec 2026
+
+Migrations `0018`–`0031` are now applied. The one-time archive was executed through Admin → Seasons after browser verification of each server-side correction.
+
+Final verified state:
+
+- Closed `2026 Season`: 55 contribution weeks, all closed; annual record preserves R286,775.00 recorded savings and each member's loan balance. The record explicitly says these are captured records, not proof of actual payouts.
+- Active `2027 Season`: 1 February–8 November 2027, 40 Monday-start contribution weeks. Tuesday close is 23:59 SAST and Wednesday payment deadline is 23:59 SAST.
+- Current savings and advance-week coverage are R0. Outstanding approved/disbursed loans remain R121,860.13.
+- No members were auto-enrolled and no 2027 obligations were created. Members opt in once with their own slot count; future obligations start from the joining week.
+- Subscription writes require an open week and matching enrolment. Loan-only payments remain available. PaymentSubmit selects the week containing today, never the latest future week.
+- Admin Open Season rejects overlapping/active duplicates, non-February Monday starts and durations outside 38–42 weeks. Close review is scoped to the selected season and enforced again by the server.
+- Closure snapshots use season-only issued loans, realised cash interest/penalties, enrolled members and cycle counts; carried outstanding debt remains visible. Contribution freeze is server-enforced for subscriptions, loan repayments stay available, and opening a new season clears the previous freeze.
+
+Archive implementation safeguards:
+
+- Link legacy records before closing their weeks.
+- A transaction-local archive flag, enabled only by the guarded archive function, permits blank-season payment backfill without weakening normal closed-week/season or opt-in checks.
+- The opening-balance reset is explicitly scoped to all existing wallet rows for safe-update enforcement.
+
+Checks: 107 tests passed; 16 isolated-database financial tests skipped. Signed-in browser checks passed for archive, annual record, member season card, opt-in payment gate, empty enrolments and close review. No real member was enrolled, no 2027 closure was confirmed, and no Rule A/B or payout action was run.
 

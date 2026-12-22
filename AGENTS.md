@@ -10,3 +10,4 @@
 - Pending year-end RPC contracts live in `src/lib/yearEndRpc.ts`, derived from Drizzle SQL and using the existing authenticated client; generated types describe deployed schema only, and missing-function errors must never become successful financial results.
 - A verified subscription always posts in full to savings; `contribution_obligations` and `advance_credit` only track week coverage and never hold money, so balances reconcile to verified payments.
 - Internal SECURITY DEFINER helpers (snapshot, allocation, trigger functions) are revoked from `anon` and `authenticated`; only guarded entry-point functions are callable.
+- Legacy season archiving runs in one privileged transaction; its transaction-local flag may only backfill blank payment seasons without changing member or week, while normal payments always require an open week and season enrolment.

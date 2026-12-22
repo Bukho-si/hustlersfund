@@ -98,6 +98,7 @@ export type Database = {
           deadline: string
           id: string
           is_closed: boolean
+          season_id: string | null
           week_end_date: string
           week_start_date: string
         }
@@ -108,6 +109,7 @@ export type Database = {
           deadline: string
           id?: string
           is_closed?: boolean
+          season_id?: string | null
           week_end_date: string
           week_start_date: string
         }
@@ -117,10 +119,19 @@ export type Database = {
           deadline?: string
           id?: string
           is_closed?: boolean
+          season_id?: string | null
           week_end_date?: string
           week_start_date?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "contribution_cycles_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contribution_obligations: {
         Row: {
@@ -130,6 +141,7 @@ export type Database = {
           due_on: string | null
           id: string
           member_user_id: string
+          season_id: string | null
           status: string
         }
         ComputedFields: never
@@ -140,6 +152,7 @@ export type Database = {
           due_on?: string | null
           id?: string
           member_user_id: string
+          season_id?: string | null
           status?: string
         }
         Update: {
@@ -149,6 +162,7 @@ export type Database = {
           due_on?: string | null
           id?: string
           member_user_id?: string
+          season_id?: string | null
           status?: string
         }
         Relationships: [
@@ -157,6 +171,13 @@ export type Database = {
             columns: ["cycle_id"]
             isOneToOne: false
             referencedRelation: "contribution_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contribution_obligations_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
             referencedColumns: ["id"]
           },
         ]
@@ -602,6 +623,7 @@ export type Database = {
           principal_amount: number
           recorded_by: string
           repayment_type: string
+          season_id: string | null
           source: string
         }
         ComputedFields: never
@@ -617,6 +639,7 @@ export type Database = {
           principal_amount?: number
           recorded_by: string
           repayment_type?: string
+          season_id?: string | null
           source?: string
         }
         Update: {
@@ -631,6 +654,7 @@ export type Database = {
           principal_amount?: number
           recorded_by?: string
           repayment_type?: string
+          season_id?: string | null
           source?: string
         }
         Relationships: [
@@ -639,6 +663,13 @@ export type Database = {
             columns: ["loan_id"]
             isOneToOne: false
             referencedRelation: "loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loan_repayments_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
             referencedColumns: ["id"]
           },
         ]
@@ -698,6 +729,7 @@ export type Database = {
           repayment_period: string | null
           repayment_plan: string | null
           requested_at: string
+          season_id: string | null
           status: Database["public"]["Enums"]["loan_status"]
           total_repayable: number | null
           type: Database["public"]["Enums"]["loan_type"]
@@ -727,6 +759,7 @@ export type Database = {
           repayment_period?: string | null
           repayment_plan?: string | null
           requested_at?: string
+          season_id?: string | null
           status?: Database["public"]["Enums"]["loan_status"]
           total_repayable?: number | null
           type: Database["public"]["Enums"]["loan_type"]
@@ -755,6 +788,7 @@ export type Database = {
           repayment_period?: string | null
           repayment_plan?: string | null
           requested_at?: string
+          season_id?: string | null
           status?: Database["public"]["Enums"]["loan_status"]
           total_repayable?: number | null
           type?: Database["public"]["Enums"]["loan_type"]
@@ -763,7 +797,15 @@ export type Database = {
           write_off_reason?: string | null
           written_off_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "loans_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       member_profiles: {
         Row: {
@@ -814,6 +856,37 @@ export type Database = {
           updated_at?: string
           user_id?: string
           vehicle_reg?: string | null
+        }
+        Relationships: []
+      }
+      member_slot_history: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          effective_on: string
+          id: string
+          member_user_id: string
+          reason: string | null
+          slots: number
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          effective_on?: string
+          id?: string
+          member_user_id: string
+          reason?: string | null
+          slots: number
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          effective_on?: string
+          id?: string
+          member_user_id?: string
+          reason?: string | null
+          slots?: number
         }
         Relationships: []
       }
@@ -904,6 +977,7 @@ export type Database = {
           notes: string | null
           proof_file_url: string | null
           rejection_reason: string | null
+          season_id: string | null
           status: Database["public"]["Enums"]["payment_status"]
           submitted_at: string
           total_amount: number
@@ -930,6 +1004,7 @@ export type Database = {
           notes?: string | null
           proof_file_url?: string | null
           rejection_reason?: string | null
+          season_id?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           submitted_at?: string
           total_amount: number
@@ -955,6 +1030,7 @@ export type Database = {
           notes?: string | null
           proof_file_url?: string | null
           rejection_reason?: string | null
+          season_id?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           submitted_at?: string
           total_amount?: number
@@ -968,6 +1044,13 @@ export type Database = {
             columns: ["cycle_id"]
             isOneToOne: false
             referencedRelation: "contribution_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
             referencedColumns: ["id"]
           },
         ]
@@ -1215,6 +1298,112 @@ export type Database = {
         }
         Relationships: []
       }
+      season_enrolments: {
+        Row: {
+          created_by: string | null
+          id: string
+          joined_at: string
+          member_user_id: string
+          season_id: string
+          slots: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_by?: string | null
+          id?: string
+          joined_at?: string
+          member_user_id: string
+          season_id: string
+          slots?: number
+        }
+        Update: {
+          created_by?: string | null
+          id?: string
+          joined_at?: string
+          member_user_id?: string
+          season_id?: string
+          slots?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_enrolments_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      season_records: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          season_id: string
+          snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          season_id: string
+          snapshot: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          season_id?: string
+          snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_records_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seasons: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          end_date: string
+          id: string
+          label: string
+          start_date: string
+          status: string
+          weeks: number
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date: string
+          id?: string
+          label: string
+          start_date: string
+          status?: string
+          weeks: number
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string
+          id?: string
+          label?: string
+          start_date?: string
+          status?: string
+          weeks?: number
+        }
+        Relationships: []
+      }
       slot_transfers: {
         Row: {
           approved_at: string | null
@@ -1295,6 +1484,7 @@ export type Database = {
           id: string
           member_user_id: string
           reference_id: string | null
+          season_id: string | null
           transaction_type: Database["public"]["Enums"]["wallet_transaction_type"]
         }
         ComputedFields: never
@@ -1306,6 +1496,7 @@ export type Database = {
           id?: string
           member_user_id: string
           reference_id?: string | null
+          season_id?: string | null
           transaction_type: Database["public"]["Enums"]["wallet_transaction_type"]
         }
         Update: {
@@ -1316,9 +1507,18 @@ export type Database = {
           id?: string
           member_user_id?: string
           reference_id?: string | null
+          season_id?: string | null
           transaction_type?: Database["public"]["Enums"]["wallet_transaction_type"]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -1333,6 +1533,7 @@ export type Database = {
         Args: { _settlement_id: string }
         Returns: Json
       }
+      active_season_id: { Args: Record<PropertyKey, never>; Returns: string }
       add_manual_petrol_to_personal: {
         Args: {
           _amount: number
@@ -1360,6 +1561,10 @@ export type Database = {
         Returns: Json
       }
       approve_slot_transfer: { Args: { _transfer_id: string }; Returns: Json }
+      archive_completed_season: {
+        Args: { _label: string; _start_date: string; _weeks: number }
+        Returns: Json
+      }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1371,6 +1576,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      close_season: { Args: { _season_id: string }; Returns: Json }
+      close_season_review: { Args: { _season_id: string }; Returns: Json }
       compute_exit_snapshot: {
         Args: { _member_user_id: string }
         Returns: Json
@@ -1380,6 +1587,11 @@ export type Database = {
         Returns: Json
       }
       end_contribution_term: { Args: Record<PropertyKey, never>; Returns: Json }
+      enrol_member_obligations: {
+        Args: { _member_user_id: string; _season_id: string }
+        Returns: undefined
+      }
+      generate_season_cycles: { Args: { _season_id: string }; Returns: Json }
       get_member_statement: {
         Args: { _user_id: string }
         Returns: {
@@ -1406,8 +1618,12 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_fund_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
+      join_season: {
+        Args: { _season_id: string; _slots: number }
+        Returns: Json
+      }
       member_catch_up: {
-        Args: { _member_user_id: string }
+        Args: { _member_user_id: string; _season_id?: string }
         Returns: {
           amount_due: number
           cycle_id: string
@@ -1417,7 +1633,7 @@ export type Database = {
         }[]
       }
       member_register: {
-        Args: Record<PropertyKey, never>
+        Args: { _season_id?: string }
         Returns: {
           cycle_id: string
           full_name: string
@@ -1440,8 +1656,12 @@ export type Database = {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
       }
+      open_season: {
+        Args: { _label: string; _start_date: string; _weeks: number }
+        Returns: Json
+      }
       preview_profit_distribution: {
-        Args: Record<PropertyKey, never>
+        Args: { _season_id?: string }
         Returns: Json
       }
       recalculate_wallet_balance: {
@@ -1481,7 +1701,7 @@ export type Database = {
         Returns: Json
       }
       treasurer_arrears_register: {
-        Args: Record<PropertyKey, never>
+        Args: { _season_id?: string }
         Returns: {
           amount_due: number
           cycle_id: string

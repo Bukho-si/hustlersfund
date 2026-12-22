@@ -61,6 +61,8 @@ async function safe(p: PromiseLike<unknown>) {
 describe.skipIf(!ready)('season archive / opening boundary', () => {
   let admin: SupabaseClient;
   let memberId: string;
+  let openedSeasonId: string | undefined;
+  let archiveSeasonId: string | undefined;
 
   beforeAll(async () => {
     admin = await makeAdmin();
@@ -78,8 +80,13 @@ describe.skipIf(!ready)('season archive / opening boundary', () => {
       await safe(service.from('user_roles').delete().eq('user_id', uid));
       await safe(service.auth.admin.deleteUser(uid));
     }
-    await safe(service.from('season_records').delete().neq('id', '00000000-0000-0000-0000-000000000000'));
-    await safe(service.from('seasons').delete().neq('id', '00000000-0000-0000-0000-000000000000'));
+    const seasonIds = [openedSeasonId, archiveSeasonId].filter(Boolean) as string[];
+    if (seasonIds.length) {
+      await safe(service.from('contribution_obligations').delete().in('season_id', seasonIds));
+      await safe(service.from('contribution_cycles').delete().in('season_id', seasonIds));
+      await safe(service.from('season_records').delete().in('season_id', seasonIds));
+      await safe(service.from('seasons').delete().in('id', seasonIds));
+    }
   });
 
   it('rejects a non-February start', async () => {
@@ -98,10 +105,28 @@ describe.skipIf(!ready)('season archive / opening boundary', () => {
     const { data, error } = await admin.rpc('archive_completed_season', { _label: '2027 Season', _start_date: '2027-02-01', _weeks: 40 });
     expect(error).toBeNull();
     expect(data.season_id).toBeTruthy();
+    openedSeasonId = data.season_id;
+    archiveSeasonId = data.archive_season_id;
 
     // Opening also creates exactly the agreed number of weekly periods.
     const { count: cycleCount } = await service!.from('contribution_cycles').select('*', { count: 'exact', head: true }).eq('season_id', data.season_id);
     expect(cycleCount).toBe(40);
+
+    const { data: firstCycle } = await service!.from('contribution_cycles')
+      .select('week_start_date, closes_on, deadline')
+      .eq('season_id', data.season_id)
+      .order('week_start_date').limit(1).single();
+    expect(firstCycle.week_start_date).toBe('2027-02-01');
+    expect(new Date(firstCycle.closes_on).toISOString()).toBe('2027-02-02T21:59:59.999Z');
+    expect(new Date(firstCycle.deadline).toISOString()).toBe('2027-02-03T21:59:59.999Z');
+
+    // A season opening never enrols members or charges them before opt-in.
+    const { count: enrolmentCount } = await service!.from('season_enrolments')
+      .select('*', { count: 'exact', head: true }).eq('season_id', data.season_id);
+    const { count: obligationCount } = await service!.from('contribution_obligations')
+      .select('*', { count: 'exact', head: true }).eq('season_id', data.season_id);
+    expect(enrolmentCount).toBe(0);
+    expect(obligationCount).toBe(0);
 
     const { data: wallet } = await service!.from('member_wallets').select('contribution_balance, advance_credit').eq('member_user_id', memberId).single();
     expect(Number(wallet.contribution_balance)).toBe(0);
@@ -123,5 +148,19 @@ describe.skipIf(!ready)('season archive / opening boundary', () => {
     expect(error).toBeNull();
     const { data: wallet } = await service!.from('member_wallets').select('contribution_balance').eq('member_user_id', memberId).single();
     expect(Number(wallet.contribution_balance)).toBe(0);
+  });
+
+  it('closes a reviewed season with season-only totals and freezes contributions', async () => {
+    const { error } = await admin.rpc('close_season', { _season_id: openedSeasonId });
+    expect(error).toBeNull();
+    const { data: record } = await service!.from('season_records')
+      .select('snapshot').eq('season_id', openedSeasonId).single();
+    expect(record.snapshot.totals.total_cycles).toBe(40);
+    expect(record.snapshot.totals.active_members).toBe(0);
+    expect(Number(record.snapshot.totals.loans_issued)).toBe(0);
+    expect(Number(record.snapshot.totals.loans_outstanding)).toBe(2300);
+    const { data: settings } = await service!.from('contribution_settings')
+      .select('catch_up_freeze').limit(1).single();
+    expect(settings.catch_up_freeze).toBe(true);
   });
 });

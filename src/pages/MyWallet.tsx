@@ -53,15 +53,33 @@ export default function MyWallet() {
     refetchInterval: 30000,
   });
 
+  const { data: activeSeason } = useQuery({
+    queryKey: ['wallet-active-season'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('seasons')
+        .select('id')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data ?? null;
+    },
+  });
+
   const { data: catchUp } = useQuery({
-    queryKey: ['my-catch-up', user?.id],
+    queryKey: ['my-catch-up', user?.id, activeSeason?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await yearEndRpc('member_catch_up', { _member_user_id: user.id });
+      const { data, error } = await yearEndRpc('member_catch_up', {
+        _member_user_id: user.id,
+        _season_id: activeSeason?.id ?? undefined,
+      });
       if (error) throw error;
       return data as { cycle_id: string; due_on: string; amount_due: number; is_overdue: boolean; week_start_date: string }[];
     },
-    enabled: !!user?.id,
+    enabled: !!user?.id && activeSeason !== undefined,
     refetchInterval: 30000,
   });
 

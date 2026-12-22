@@ -190,6 +190,41 @@
       "when": 1797930151918,
       "tag": "0026_season_scoped_catch_up",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797930943359,
+      "tag": "0027_season_archive_opt_in_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797931085873,
+      "tag": "0028_season_archive_record_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797931120052,
+      "tag": "0029_season_archive_internal_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797931134715,
+      "tag": "0030_season_archive_wallet_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797931252942,
+      "tag": "0031_season_closure_and_freeze",
+      "breakpoints": true
     }
   ]
 }
