@@ -122,50 +122,10 @@ export type Database = {
         }
         Relationships: []
       }
-      contribution_obligations: {
-        Row: {
-          amount_due: number
-          created_at: string
-          cycle_id: string
-          due_on: string | null
-          id: string
-          member_user_id: string
-          status: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount_due?: number
-          created_at?: string
-          cycle_id: string
-          due_on?: string | null
-          id?: string
-          member_user_id: string
-          status?: string
-        }
-        Update: {
-          amount_due?: number
-          created_at?: string
-          cycle_id?: string
-          due_on?: string | null
-          id?: string
-          member_user_id?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "contribution_obligations_cycle_id_fkey"
-            columns: ["cycle_id"]
-            isOneToOne: false
-            referencedRelation: "contribution_cycles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       contribution_settings: {
         Row: {
           accident_emergency_amount: number
           cash_atm_fee_amount: number
-          catch_up_freeze: boolean
           created_at: string
           funeral_emergency_amount: number
           id: string
@@ -182,7 +142,6 @@ export type Database = {
         Insert: {
           accident_emergency_amount?: number
           cash_atm_fee_amount?: number
-          catch_up_freeze?: boolean
           created_at?: string
           funeral_emergency_amount?: number
           id?: string
@@ -198,7 +157,6 @@ export type Database = {
         Update: {
           accident_emergency_amount?: number
           cash_atm_fee_amount?: number
-          catch_up_freeze?: boolean
           created_at?: string
           funeral_emergency_amount?: number
           id?: string
@@ -449,66 +407,6 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "emergency_events"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      exit_settlements: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          member_acknowledged_at: string | null
-          member_acknowledged_by: string | null
-          member_user_id: string
-          official_acknowledged_at: string | null
-          official_acknowledged_by: string | null
-          reference: string
-          snapshot: Json
-          status: string
-          supersedes_id: string | null
-          updated_at: string
-          version: number
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          member_acknowledged_at?: string | null
-          member_acknowledged_by?: string | null
-          member_user_id: string
-          official_acknowledged_at?: string | null
-          official_acknowledged_by?: string | null
-          reference: string
-          snapshot: Json
-          status?: string
-          supersedes_id?: string | null
-          updated_at?: string
-          version?: number
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          member_acknowledged_at?: string | null
-          member_acknowledged_by?: string | null
-          member_user_id?: string
-          official_acknowledged_at?: string | null
-          official_acknowledged_by?: string | null
-          reference?: string
-          snapshot?: Json
-          status?: string
-          supersedes_id?: string | null
-          updated_at?: string
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "exit_settlements_supersedes_id_fkey"
-            columns: ["supersedes_id"]
-            isOneToOne: false
-            referencedRelation: "exit_settlements"
             referencedColumns: ["id"]
           },
         ]
@@ -819,7 +717,6 @@ export type Database = {
       }
       member_wallets: {
         Row: {
-          advance_credit: number
           contribution_balance: number
           emergency_contributions_total: number
           id: string
@@ -831,7 +728,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          advance_credit?: number
           contribution_balance?: number
           emergency_contributions_total?: number
           id?: string
@@ -842,7 +738,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          advance_credit?: number
           contribution_balance?: number
           emergency_contributions_total?: number
           id?: string
@@ -1225,11 +1120,9 @@ export type Database = {
           from_member_user_id: string
           id: string
           pro_rata_value: number
-          rejection_reason: string | null
           slots: number
           status: string
           to_member_user_id: string
-          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1241,11 +1134,9 @@ export type Database = {
           from_member_user_id: string
           id?: string
           pro_rata_value?: number
-          rejection_reason?: string | null
           slots?: number
           status?: string
           to_member_user_id: string
-          updated_at?: string
         }
         Update: {
           approved_at?: string | null
@@ -1256,11 +1147,9 @@ export type Database = {
           from_member_user_id?: string
           id?: string
           pro_rata_value?: number
-          rejection_reason?: string | null
           slots?: number
           status?: string
           to_member_user_id?: string
-          updated_at?: string
         }
         Relationships: []
       }
@@ -1329,14 +1218,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      allocate_contribution: {
-        Args: { _amount: number; _member_user_id: string }
-        Returns: number
-      }
-      acknowledge_exit_settlement: {
-        Args: { _settlement_id: string }
-        Returns: Json
-      }
       add_manual_petrol_to_personal: {
         Args: {
           _amount: number
@@ -1359,10 +1240,6 @@ export type Database = {
         Args: { _amount: number; _loan_id: string; _reason: string }
         Returns: Json
       }
-      approve_slot_transfer: {
-        Args: { _transfer_id: string }
-        Returns: Json
-      }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1373,18 +1250,6 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
-      }
-      compute_exit_snapshot: {
-        Args: { _member_user_id: string }
-        Returns: Json
-      }
-      create_exit_settlement: {
-        Args: { _member_user_id: string }
-        Returns: Json
-      }
-      end_contribution_term: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
       }
       get_member_statement: {
         Args: { _user_id: string }
@@ -1416,37 +1281,9 @@ export type Database = {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
       }
-      member_catch_up: {
-        Args: { _member_user_id: string }
-        Returns: {
-          amount_due: number
-          cycle_id: string
-          due_on: string
-          is_overdue: boolean
-          week_start_date: string
-        }[]
-      }
-      member_register: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          cycle_id: string
-          full_name: string
-          member_user_id: string
-          status: string
-          week_start_date: string
-        }[]
-      }
-      preview_profit_distribution: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
-      }
-      reject_slot_transfer: {
-        Args: { _reason: string; _transfer_id: string }
-        Returns: Json
       }
       reconcile_deposit: {
         Args: {
@@ -1470,25 +1307,7 @@ export type Database = {
         Args: { _member_profile_id: string; _slots_to_drop: number }
         Returns: Json
       }
-      set_catch_up_freeze: {
-        Args: { _frozen: boolean }
-        Returns: Json
-      }
       settle_loan_from_savings: { Args: { _loan_id: string }; Returns: Json }
-      supersede_exit_settlement: {
-        Args: { _reason: string; _settlement_id: string }
-        Returns: Json
-      }
-      treasurer_arrears_register: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          amount_due: number
-          cycle_id: string
-          due_on: string
-          full_name: string
-          member_user_id: string
-        }[]
-      }
       write_off_loan: {
         Args: { _loan_id: string; _reason: string }
         Returns: Json
