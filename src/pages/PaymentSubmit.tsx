@@ -50,17 +50,53 @@ export default function PaymentSubmit() {
   // null means untouched: follow the slot-based due as profile/settings load.
   const [weeklyAmountOverride, setWeeklyAmount] = useState<string | null>(null);
 
+  // Active season + this member's opt-in enrolment (new season model).
+  const { data: activeSeason } = useQuery({
+    queryKey: ['active-season'],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from('seasons')
+        .select('id')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data ?? null;
+    },
+  });
+
+  const { data: enrolment } = useQuery({
+    queryKey: ['my-enrolment', activeSeason?.id, user?.id],
+    queryFn: async () => {
+      if (!user?.id || !activeSeason?.id) return null;
+      const { data } = await (supabase as any)
+        .from('season_enrolments')
+        .select('slots')
+        .eq('season_id', activeSeason.id)
+        .eq('member_user_id', user.id)
+        .maybeSingle();
+      return data ?? null;
+    },
+    enabled: !!user?.id && !!activeSeason?.id,
+  });
+
   const { data: catchUp } = useQuery({
-    queryKey: ['my-catch-up', user?.id],
+    queryKey: ['my-catch-up', user?.id, activeSeason?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await yearEndRpc('member_catch_up', { _member_user_id: user.id });
+      const { data, error } = await yearEndRpc('member_catch_up', {
+        _member_user_id: user.id,
+        _season_id: activeSeason?.id ?? undefined,
+      });
       if (error) throw error;
       return data as { amount_due: number }[];
     },
     enabled: !!user?.id,
   });
   const outstanding = (catchUp ?? []).reduce((s, o) => s + Number(o.amount_due || 0), 0);
+
+  // No enrolment in an open season means no subscription obligation.
+  const showSubscriptionGate = !isLoanRepayment && !!activeSeason?.id && enrolment === null;
 
   useEffect(() => {
     if (user) {
@@ -134,7 +170,8 @@ export default function PaymentSubmit() {
 
   // Calculate totals
   const cashFeeAmount = method === 'cash_atm' ? settings.cash_atm_fee_amount : 0;
-  const slotDue = getWeeklySubscription(membershipSlots, settings);
+  const effectiveSlots = enrolment?.slots ?? membershipSlots;
+  const slotDue = getWeeklySubscription(effectiveSlots, settings);
   const weeklyAmount = weeklyAmountOverride ?? String(slotDue);
 
   let baseAmount: number;
@@ -294,6 +331,22 @@ export default function PaymentSubmit() {
           </Card>
         )}
 
+        {/* Season opt-in gate */}
+        {showSubscriptionGate && (
+          <Card className="border-warning">
+            <CardContent className="p-4 flex items-start gap-2 text-warning">
+              <Info className="h-5 w-5 mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium">Join your season first</p>
+                <p className="text-warning/80 text-xs">You haven't joined the current season yet. No subscription is owed until you join.</p>
+                <Link to="/wallet" className="inline-block mt-2 text-xs font-medium underline underline-offset-2 hover:text-warning/90">
+                  Go to My Season →
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Duplicate Payment Warning */}
         {hasExistingPayment && !isLoanRepayment && (
           <Card className="border-warning">
@@ -436,7 +489,10 @@ export default function PaymentSubmit() {
                 )}
 
                 <div className="space-y-2 text-sm">
-                  {!isJoiningFeeOnlyWeek && (
+                  {showSubscriptionGate && (
+                    <p className="text-sm text-muted-foreground py-2">Join your season first to make a subscription payment.</p>
+                  )}
+                  {!showSubscriptionGate && !isJoiningFeeOnlyWeek && (
                     <>
                       {/* Quick amounts — derived from settings and the member's real arrears */}
                       <div className="flex flex-wrap gap-2">
@@ -479,15 +535,15 @@ export default function PaymentSubmit() {
                             className="flex-1"
                           />
                         </div>
-                        {membershipSlots > 1 && (
+                        {effectiveSlots > 1 && (
                           <p className="text-xs text-muted-foreground/70">
-                            Suggested: R{settings.weekly_subscription_amount} × {membershipSlots} slots = {formatCurrency(slotDue)}
+                            Suggested: R{settings.weekly_subscription_amount} × {effectiveSlots} slots = {formatCurrency(slotDue)}
                           </p>
                         )}
                       </div>
                     </>
                   )}
-                  {joiningFeeAmount > 0 && (
+                  {!showSubscriptionGate && joiningFeeAmount > 0 && (
                     <div className="flex justify-between text-accent">
                       <div className="flex flex-col">
                         <span>Joining fee {isJoiningFeeOnlyWeek ? '' : '(remaining)'}</span>
@@ -498,23 +554,25 @@ export default function PaymentSubmit() {
                       <span>{formatCurrency(joiningFeeAmount)}</span>
                     </div>
                   )}
-                  {joiningFeeAmount === 0 && isJoiningFeeOnlyWeek && (
+                  {!showSubscriptionGate && joiningFeeAmount === 0 && isJoiningFeeOnlyWeek && (
                     <div className="flex justify-between text-success">
                       <span>Joining fee</span>
                       <span>Paid ✓</span>
                     </div>
                   )}
-                  {method === 'cash_atm' && (
+                  {!showSubscriptionGate && method === 'cash_atm' && (
                     <div className="flex justify-between text-muted-foreground">
                       <span>Cash/ATM processing fee</span>
                       <span>{formatCurrency(cashFeeAmount)}</span>
                     </div>
                   )}
                   {/* Emergency dues are paid separately via the Emergency tab */}
-                  <div className="flex justify-between font-bold text-lg pt-3 border-t">
-                    <span>Total</span>
-                    <span className="text-accent">{formatCurrency(totalAmount)}</span>
-                  </div>
+                  {!showSubscriptionGate && (
+                    <div className="flex justify-between font-bold text-lg pt-3 border-t">
+                      <span>Total</span>
+                      <span className="text-accent">{formatCurrency(totalAmount)}</span>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -584,7 +642,7 @@ export default function PaymentSubmit() {
         <Button 
           type="submit" 
           className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
-          disabled={isSubmitting || (hasExistingPayment && !isLoanRepayment) || (settings.catch_up_freeze && !isLoanRepayment)}
+          disabled={isSubmitting || (hasExistingPayment && !isLoanRepayment) || (settings.catch_up_freeze && !isLoanRepayment) || showSubscriptionGate}
         >
           {isSubmitting ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -592,6 +650,8 @@ export default function PaymentSubmit() {
             'Contributions Frozen'
           ) : hasExistingPayment && !isLoanRepayment ? (
             'Already Submitted'
+          ) : showSubscriptionGate ? (
+            'Join Season First'
           ) : (
             `Submit Payment (${formatCurrency(totalAmount)})`
           )}

@@ -183,6 +183,13 @@
       "when": 1797929122724,
       "tag": "0025_season_selector",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797930151918,
+      "tag": "0026_season_scoped_catch_up",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,7 @@ interface YearEndFunctions {
     member_user_id: string; full_name: string; cycle_id: string;
     due_on: string; amount_due: number;
   }[] };
-  member_catch_up: { args: { _member_user_id: string }; result: {
+  member_catch_up: { args: { _member_user_id: string; _season_id?: string }; result: {
     cycle_id: string; week_start_date: string; due_on: string;
     amount_due: number; is_overdue: boolean;
   }[] };
