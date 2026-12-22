@@ -14,11 +14,14 @@
  } from '@/hooks/useContributionCycles';
  import { CycleFormDialog } from '@/components/cycles/CycleFormDialog';
  import { format } from 'date-fns';
- import { Plus, Calendar, Clock, CheckCircle, XCircle, Edit2, MoreVertical, Trash2, Power } from 'lucide-react';
+ import { Plus, Calendar, Clock, CheckCircle, XCircle, Edit2, MoreVertical, Trash2, Power, ClipboardList, Lock, LockOpen } from 'lucide-react';
  import { Skeleton } from '@/components/ui/skeleton';
  import { useToast } from '@/hooks/use-toast';
  import { useQueryClient } from '@tanstack/react-query';
  import { supabase } from '@/integrations/supabase/client';
+ import { useContributionSettings } from '@/hooks/useContributionSettings';
+ import { ContributionRegister } from '@/components/admin/ContributionRegister';
+ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
  import {
    DropdownMenu,
    DropdownMenuContent,
@@ -40,6 +43,7 @@
  export default function AdminCycles() {
    const { toast } = useToast();
    const queryClient = useQueryClient();
+   const { settings } = useContributionSettings();
    const { data: cycles, isLoading } = useContributionCycles();
    const createCycle = useCreateCycle();
    const updateCycle = useUpdateCycle();
@@ -50,6 +54,8 @@
    const [deleteConfirmCycle, setDeleteConfirmCycle] = useState<ContributionCycle | null>(null);
    const [endTermOpen, setEndTermOpen] = useState(false);
    const [ending, setEnding] = useState(false);
+   const [registerOpen, setRegisterOpen] = useState(false);
+   const [togglingFreeze, setTogglingFreeze] = useState(false);
  
    const handleCreate = (data: CycleFormData) => {
      createCycle.mutate(data, {
@@ -97,6 +103,20 @@
        setEnding(false);
      }
    };
+
+   const toggleFreeze = async () => {
+     setTogglingFreeze(true);
+     try {
+       const { error } = await supabase.rpc('set_catch_up_freeze', { _frozen: !settings.catch_up_freeze });
+       if (error) throw error;
+       toast({ title: settings.catch_up_freeze ? 'Contributions unfrozen' : 'Contributions frozen' });
+       queryClient.invalidateQueries({ queryKey: ['contribution-settings'] });
+     } catch (err: any) {
+       toast({ title: 'Failed to toggle freeze', description: err.message, variant: 'destructive' });
+     } finally {
+       setTogglingFreeze(false);
+     }
+   };
  
    const openEditDialog = (cycle: ContributionCycle) => {
      setEditingCycle(cycle);
@@ -107,11 +127,19 @@
        <PageHeader
          title="Contribution Cycles"
          subtitle="Manage weekly payment cycles"
-         action={
-           <div className="flex items-center gap-2">
-             <Button size="sm" variant="outline" onClick={() => setEndTermOpen(true)}>
-               <Power className="h-4 w-4 mr-1" />
-               End Term
+           action={
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={() => setRegisterOpen(true)}>
+                <ClipboardList className="h-4 w-4 mr-1" />
+                Register
+              </Button>
+              <Button size="sm" variant="outline" onClick={toggleFreeze} disabled={togglingFreeze}>
+                {settings.catch_up_freeze ? <LockOpen className="h-4 w-4 mr-1" /> : <Lock className="h-4 w-4 mr-1" />}
+                {settings.catch_up_freeze ? 'Unfreeze' : 'Freeze'}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setEndTermOpen(true)}>
+                <Power className="h-4 w-4 mr-1" />
+                End Term
              </Button>
              <Button size="sm" onClick={() => setDialogOpen(true)}>
                <Plus className="h-4 w-4 mr-1" />
@@ -292,6 +320,19 @@
            </AlertDialogFooter>
          </AlertDialogContent>
        </AlertDialog>
+
+       {/* Register */}
+       <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
+         <DialogContent className="sm:max-w-4xl">
+           <DialogHeader>
+             <DialogTitle className="flex items-center gap-2">
+               <ClipboardList className="h-5 w-5 text-accent" />
+               Member Register & Arrears
+             </DialogTitle>
+           </DialogHeader>
+           <ContributionRegister />
+         </DialogContent>
+       </Dialog>
      </AppLayout>
    );
  }
