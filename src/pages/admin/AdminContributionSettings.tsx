@@ -18,7 +18,7 @@ import { ArrowLeft, Save, X, DollarSign, Wallet, AlertTriangle } from 'lucide-re
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface SettingField {
-  key: keyof Omit<ContributionSettings, 'id' | 'updated_at'>;
+  key: Exclude<keyof Omit<ContributionSettings, 'id' | 'updated_at'>, 'catch_up_freeze'>;
   label: string;
   description: string;
   category: 'fees' | 'loans' | 'emergency';

@@ -165,6 +165,7 @@ export type Database = {
         Row: {
           accident_emergency_amount: number
           cash_atm_fee_amount: number
+          catch_up_freeze: boolean
           created_at: string
           funeral_emergency_amount: number
           id: string
@@ -181,6 +182,7 @@ export type Database = {
         Insert: {
           accident_emergency_amount?: number
           cash_atm_fee_amount?: number
+          catch_up_freeze?: boolean
           created_at?: string
           funeral_emergency_amount?: number
           id?: string
@@ -196,6 +198,7 @@ export type Database = {
         Update: {
           accident_emergency_amount?: number
           cash_atm_fee_amount?: number
+          catch_up_freeze?: boolean
           created_at?: string
           funeral_emergency_amount?: number
           id?: string
@@ -1445,6 +1448,10 @@ export type Database = {
       }
       relinquish_member_slots: {
         Args: { _member_profile_id: string; _slots_to_drop: number }
+        Returns: Json
+      }
+      set_catch_up_freeze: {
+        Args: { _frozen: boolean }
         Returns: Json
       }
       settle_loan_from_savings: { Args: { _loan_id: string }; Returns: Json }

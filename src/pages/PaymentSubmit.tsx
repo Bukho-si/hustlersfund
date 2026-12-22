@@ -181,6 +181,15 @@ export default function PaymentSubmit() {
     e.preventDefault();
     
     if (!user) return;
+
+    if (settings.catch_up_freeze && !isLoanRepayment) {
+      toast({
+        title: 'Contributions frozen',
+        description: 'The contribution term has ended. Please contact an officer to catch up.',
+        variant: 'destructive',
+      });
+      return;
+    }
     
     if (!proofFile) {
       toast({
@@ -263,6 +272,19 @@ export default function PaymentSubmit() {
       <PageHeader title={isLoanRepayment ? "Submit Loan Repayment" : "Submit Payment"} showBack />
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Frozen Contributions Warning */}
+        {settings.catch_up_freeze && !isLoanRepayment && (
+          <Card className="border-destructive">
+            <CardContent className="p-4 flex items-start gap-2 text-destructive">
+              <Info className="h-5 w-5 mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium">Contributions are frozen</p>
+                <p className="text-destructive/80 text-xs">The contribution term has ended. Contact an officer if you need to catch up on arrears.</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Duplicate Payment Warning */}
         {hasExistingPayment && !isLoanRepayment && (
           <Card className="border-warning">
@@ -554,10 +576,12 @@ export default function PaymentSubmit() {
         <Button 
           type="submit" 
           className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
-          disabled={isSubmitting || (hasExistingPayment && !isLoanRepayment)}
+          disabled={isSubmitting || (hasExistingPayment && !isLoanRepayment) || (settings.catch_up_freeze && !isLoanRepayment)}
         >
           {isSubmitting ? (
             <Loader2 className="h-5 w-5 animate-spin" />
+          ) : settings.catch_up_freeze && !isLoanRepayment ? (
+            'Contributions Frozen'
           ) : hasExistingPayment && !isLoanRepayment ? (
             'Already Submitted'
           ) : (

@@ -8,6 +8,7 @@ export interface ContributionSettings {
   weekly_subscription_amount: number;
   late_fine_amount: number;
   cash_atm_fee_amount: number;
+  catch_up_freeze: boolean;
   petrol_loan_weekly_cap: number;
   personal_loan_monthly_cap: number;
   funeral_emergency_amount: number;
@@ -23,6 +24,7 @@ export const DEFAULT_CONTRIBUTION_SETTINGS: Omit<ContributionSettings, 'id' | 'u
   weekly_subscription_amount: 150,
   late_fine_amount: 50,
   cash_atm_fee_amount: 10,
+  catch_up_freeze: false,
   petrol_loan_weekly_cap: 1500,
   personal_loan_monthly_cap: 5000,
   funeral_emergency_amount: 200,
