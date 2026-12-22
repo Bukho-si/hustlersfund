@@ -33,6 +33,7 @@ interface YearEndFunctions {
   close_season: { args: { _season_id: string }; result: Json };
   archive_completed_season: { args: { _label: string; _start_date: string; _weeks: number }; result: Json };
   join_season: { args: { _season_id: string; _slots: number }; result: Json };
+  generate_season_cycles: { args: { _season_id: string }; result: Json };
 }
 
 type YearEndRpc = <Name extends keyof YearEndFunctions>(

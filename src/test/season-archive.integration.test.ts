@@ -99,6 +99,10 @@ describe.skipIf(!ready)('season archive / opening boundary', () => {
     expect(error).toBeNull();
     expect(data.season_id).toBeTruthy();
 
+    // Opening also creates exactly the agreed number of weekly periods.
+    const { count: cycleCount } = await service!.from('contribution_cycles').select('*', { count: 'exact', head: true }).eq('season_id', data.season_id);
+    expect(cycleCount).toBe(40);
+
     const { data: wallet } = await service!.from('member_wallets').select('contribution_balance, advance_credit').eq('member_user_id', memberId).single();
     expect(Number(wallet.contribution_balance)).toBe(0);
     expect(Number(wallet.advance_credit)).toBe(0);
