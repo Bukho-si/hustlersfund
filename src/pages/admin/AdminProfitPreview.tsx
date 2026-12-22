@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatCurrency } from '@/lib/constants';
-import { Loader2, PieChart, Users } from 'lucide-react';
+import { Loader2, Users, HandCoins, Hourglass, TrendingUp } from 'lucide-react';
 
 interface PreviewMember {
   member_user_id: string;
@@ -15,12 +15,17 @@ interface PreviewMember {
   disqualification_reason: string | null;
   funded_slot_cycles: number;
   payout: number;
+  projected_payout: number;
 }
 
 interface Preview {
-  pool: number;
-  interest: number;
-  penalties: number;
+  interest_collected: number;
+  penalties_collected: number;
+  pool_collected: number;
+  interest_outstanding: number;
+  penalties_outstanding: number;
+  pool_outstanding: number;
+  pool_projected: number;
   total_weight: number;
   members: PreviewMember[];
 }
@@ -37,7 +42,7 @@ export default function AdminProfitPreview() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Profit Share Preview" subtitle="Eligibility and proposed payout (preview only — nothing is paid)" showBack />
+      <PageHeader title="Profit Share Preview" subtitle="Collected vs outstanding, projected year-end pool (preview only — nothing is paid)" showBack />
 
       {isLoading && (
         <div className="flex items-center justify-center py-12">
@@ -58,35 +63,73 @@ export default function AdminProfitPreview() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-muted-foreground">Profit pool</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
+                  <HandCoins className="h-4 w-4" /> Collected (now)
+                </CardTitle>
               </CardHeader>
-              <CardContent className="text-xl font-bold">{formatCurrency(Number(data.pool))}</CardContent>
+              <CardContent className="text-xl font-bold text-success">{formatCurrency(Number(data.pool_collected))}</CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-muted-foreground">Realised interest</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
+                  <Hourglass className="h-4 w-4" /> Outstanding (expected)
+                </CardTitle>
               </CardHeader>
-              <CardContent className="text-xl font-bold text-info">{formatCurrency(Number(data.interest))}</CardContent>
+              <CardContent className="text-xl font-bold text-warning">{formatCurrency(Number(data.pool_outstanding))}</CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-muted-foreground">Realised penalties</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4" /> Projected (year-end)
+                </CardTitle>
               </CardHeader>
-              <CardContent className="text-xl font-bold text-warning">{formatCurrency(Number(data.penalties))}</CardContent>
+              <CardContent className="text-xl font-bold text-accent">{formatCurrency(Number(data.pool_projected))}</CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-muted-foreground">Total funded slot-cycles</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
+                  <Users className="h-4 w-4" /> Funded slot-cycles
+                </CardTitle>
               </CardHeader>
-              <CardContent className="text-xl font-bold text-accent">{Number(data.total_weight).toFixed(2)}</CardContent>
+              <CardContent className="text-xl font-bold">{Number(data.total_weight).toFixed(2)}</CardContent>
             </Card>
           </div>
 
           <Card>
             <CardHeader className="pb-3">
+              <CardTitle className="text-base">Collected vs outstanding breakdown</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg bg-success/10 p-4">
+                <p className="text-xs text-muted-foreground mb-2">Collected (realised)</p>
+                <div className="flex justify-between text-sm py-1">
+                  <span className="text-muted-foreground">Interest</span>
+                  <span className="font-semibold">{formatCurrency(Number(data.interest_collected))}</span>
+                </div>
+                <div className="flex justify-between text-sm py-1">
+                  <span className="text-muted-foreground">Penalties</span>
+                  <span className="font-semibold">{formatCurrency(Number(data.penalties_collected))}</span>
+                </div>
+              </div>
+              <div className="rounded-lg bg-warning/10 p-4">
+                <p className="text-xs text-muted-foreground mb-2">Outstanding (still to collect)</p>
+                <div className="flex justify-between text-sm py-1">
+                  <span className="text-muted-foreground">Interest</span>
+                  <span className="font-semibold">{formatCurrency(Number(data.interest_outstanding))}</span>
+                </div>
+                <div className="flex justify-between text-sm py-1">
+                  <span className="text-muted-foreground">Penalties</span>
+                  <span className="font-semibold">{formatCurrency(Number(data.penalties_outstanding))}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Users className="h-4 w-4 text-primary" />
-                Member eligibility & proposed payouts
+                Member eligibility & payouts
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -96,7 +139,8 @@ export default function AdminProfitPreview() {
                     <TableHead>Member</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Funded slot-cycles</TableHead>
-                    <TableHead className="text-right">Proposed payout</TableHead>
+                    <TableHead className="text-right">Payout now</TableHead>
+                    <TableHead className="text-right">Projected payout</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -116,7 +160,8 @@ export default function AdminProfitPreview() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">{Number(m.funded_slot_cycles).toFixed(2)}</TableCell>
-                      <TableCell className="text-right font-medium text-accent">{formatCurrency(Number(m.payout))}</TableCell>
+                      <TableCell className="text-right font-medium text-success">{formatCurrency(Number(m.payout))}</TableCell>
+                      <TableCell className="text-right font-medium text-accent">{formatCurrency(Number(m.projected_payout))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

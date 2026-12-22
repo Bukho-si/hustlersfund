@@ -218,6 +218,7 @@ export default function SuperAdminDashboard() {
               { to: '/admin/loan-management', icon: Wallet, label: 'Loan Management', color: 'text-primary' },
               { to: '/admin/reports?tab=subscriptions', icon: BarChart3, label: 'Weekly Subs Report', color: 'text-primary' },
               { to: '/admin/ledger', icon: Wallet, label: 'Financial Ledger', color: 'text-success' },
+              { to: '/admin/profit-preview', icon: Percent, label: 'Profit Share Preview', color: 'text-warning' },
               { to: '/admin/contribution-settings', icon: Settings2, label: 'Contribution Settings', color: 'text-accent' },
               { to: '/admin/cycles', icon: RefreshCw, label: 'Manage Cycles', color: 'text-info' },
             ].map((action) => (
