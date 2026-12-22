@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMyWallet, useWalletTransactions, getWalletTransactionLabel, isWalletDebitTransaction } from '@/hooks/useWallet';
 import { formatCurrency, formatDateTime } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
-import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -50,6 +50,18 @@ export default function MyWallet() {
     refetchInterval: 30000,
   });
 
+  const { data: catchUp } = useQuery({
+    queryKey: ['my-catch-up', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const { data, error } = await supabase.rpc('member_catch_up', { _member_user_id: user.id });
+      if (error) throw error;
+      return data as { cycle_id: string; due_on: string; amount_due: number; is_overdue: boolean; week_start_date: string }[];
+    },
+    enabled: !!user?.id,
+    refetchInterval: 30000,
+  });
+
   const petrolLoans = activeLoans?.filter(l => l.type === 'petrol') || [];
   const personalLoans = activeLoans?.filter(l => l.type === 'personal') || [];
 
@@ -63,6 +75,7 @@ export default function MyWallet() {
   const joiningFeeProgress = joiningFeeTotal > 0 ? Math.min((joiningFeePaid / joiningFeeTotal) * 100, 100) : 0;
 
   const totalContributions = (wallet?.contribution_balance || 0) + (wallet?.joining_fee_balance || 0);
+  const totalOutstanding = (catchUp ?? []).reduce((s, o) => s + Number(o.amount_due || 0), 0);
 
   if (walletLoading) {
     return (
@@ -97,6 +110,42 @@ export default function MyWallet() {
           <p className="text-primary-foreground/40 text-[11px] mt-2">Your member savings — not affected by loans</p>
         </CardContent>
       </Card>
+
+      {/* Advance Credit (paid ahead) */}
+      {(wallet?.advance_credit || 0) > 0 && (
+        <Card className="mb-4 animate-fade-in" style={{ animationDelay: '0.03s' }}>
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3">
+              <div className="fintech-icon-box-sm bg-info/10">
+                <CreditCard className="h-4 w-4 text-info" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Advance credit (paid ahead)</p>
+                <p className="text-lg font-bold">{formatCurrency(wallet?.advance_credit || 0)}</p>
+              </div>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-2">Overpayment held toward your next obligation.</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Outstanding / catch-up */}
+      {totalOutstanding > 0 && (
+        <Card className="mb-4 animate-fade-in border-warning" style={{ animationDelay: '0.06s' }}>
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3">
+              <div className="fintech-icon-box-sm bg-warning/10">
+                <Clock className="h-4 w-4 text-warning" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Outstanding contributions</p>
+                <p className="text-lg font-bold text-warning">{formatCurrency(totalOutstanding)}</p>
+              </div>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-2">Open obligations to catch up on.</p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Joining Fee Progress */}
       <Card className="mb-4 animate-fade-in" style={{ animationDelay: '0.05s' }}>

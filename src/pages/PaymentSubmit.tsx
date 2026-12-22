@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -46,6 +47,18 @@ export default function PaymentSubmit() {
   const [loanInterest, setLoanInterest] = useState(loanInterestParam);
   const [hasExistingPayment, setHasExistingPayment] = useState(false);
   const [weeklyAmount, setWeeklyAmount] = useState('');
+
+  const { data: catchUp } = useQuery({
+    queryKey: ['my-catch-up', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const { data, error } = await supabase.rpc('member_catch_up', { _member_user_id: user.id });
+      if (error) throw error;
+      return data as { amount_due: number }[];
+    },
+    enabled: !!user?.id,
+  });
+  const outstanding = (catchUp ?? []).reduce((s, o) => s + Number(o.amount_due || 0), 0);
 
   useEffect(() => {
     if (user) {
@@ -429,29 +442,28 @@ export default function PaymentSubmit() {
                 <div className="space-y-2 text-sm">
                   {!isJoiningFeeOnlyWeek && (
                     <>
-                      {/* Quick amount chips — editable, not locked to slot multiples */}
+                      {/* Quick amounts — derived from settings and the member's real arrears */}
                       <div className="flex flex-wrap gap-2">
-                        {[settings.weekly_subscription_amount, settings.weekly_subscription_amount * 2, settings.weekly_subscription_amount * 4].map((v) => (
-                          <Button
-                            key={v}
-                            type="button"
-                            variant={Number(weeklyAmount || slotDue) === v ? 'default' : 'outline'}
-                            size="sm"
-                            className="h-8 text-xs"
-                            onClick={() => setWeeklyAmount(String(v))}
-                          >
-                            R{v}
-                          </Button>
-                        ))}
                         <Button
                           type="button"
-                          variant="outline"
+                          variant={Number(weeklyAmount || slotDue) === slotDue ? 'default' : 'outline'}
                           size="sm"
                           className="h-8 text-xs"
-                          onClick={() => setWeeklyAmount(String(slotDue + settings.late_fine_amount))}
+                          onClick={() => setWeeklyAmount(String(slotDue))}
                         >
-                          Pay Arrears
+                          This week {formatCurrency(slotDue)}
                         </Button>
+                        {outstanding > 0 && (
+                          <Button
+                            type="button"
+                            variant={Number(weeklyAmount) === outstanding ? 'default' : 'outline'}
+                            size="sm"
+                            className="h-8 text-xs"
+                            onClick={() => setWeeklyAmount(String(outstanding))}
+                          >
+                            Pay Arrears {formatCurrency(outstanding)}
+                          </Button>
+                        )}
                       </div>
 
                       <div className="space-y-1.5">

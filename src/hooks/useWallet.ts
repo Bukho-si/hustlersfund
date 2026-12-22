@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 export interface MemberWallet {
   id: string;
   member_user_id: string;
+  advance_credit: number;
   contribution_balance: number;
   petrol_loan_balance: number;
   personal_loan_balance: number;
@@ -75,6 +76,7 @@ export function useMyWallet(memberUserId?: string) {
       return {
         id: d.id,
         member_user_id: d.member_user_id,
+        advance_credit: Number(d.advance_credit),
         contribution_balance: Number(d.contribution_balance),
         petrol_loan_balance: Number(d.petrol_loan_balance),
         personal_loan_balance: Number(d.personal_loan_balance),
@@ -155,6 +157,7 @@ export function useAllWallets() {
       const nameMap = new Map(profiles?.map(p => [p.user_id, p.full_name]) || []);
       return data.map((w: any) => ({
         ...w,
+        advance_credit: Number(w.advance_credit),
         contribution_balance: Number(w.contribution_balance),
         petrol_loan_balance: Number(w.petrol_loan_balance),
         personal_loan_balance: Number(w.personal_loan_balance),
