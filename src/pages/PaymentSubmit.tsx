@@ -46,7 +46,8 @@ export default function PaymentSubmit() {
   const [currentCycleId, setCurrentCycleId] = useState<string | null>(null);
   const [loanInterest, setLoanInterest] = useState(loanInterestParam);
   const [hasExistingPayment, setHasExistingPayment] = useState(false);
-  const [weeklyAmount, setWeeklyAmount] = useState('');
+  // null means untouched: follow the slot-based due as profile/settings load.
+  const [weeklyAmountOverride, setWeeklyAmount] = useState<string | null>(null);
 
   const { data: catchUp } = useQuery({
     queryKey: ['my-catch-up', user?.id],
@@ -83,13 +84,6 @@ export default function PaymentSubmit() {
       fetchLoanInterest();
     }
   }, [isLoanRepayment, loanInterestParam, loanId]);
-
-  // Default the editable weekly amount to the slot-based due (no hardcoded lock).
-  useEffect(() => {
-    if (!isLoanRepayment && weeklyAmount === '' && membershipSlots >= 1) {
-      setWeeklyAmount(String(getWeeklySubscription(membershipSlots, settings)));
-    }
-  }, [membershipSlots, settings, isLoanRepayment, weeklyAmount]);
 
   const checkCurrentCycle = async () => {
     const { data: cycle } = await supabase
@@ -140,6 +134,7 @@ export default function PaymentSubmit() {
   // Calculate totals
   const cashFeeAmount = method === 'cash_atm' ? settings.cash_atm_fee_amount : 0;
   const slotDue = getWeeklySubscription(membershipSlots, settings);
+  const weeklyAmount = weeklyAmountOverride ?? String(slotDue);
 
   let baseAmount: number;
   let loanRepaymentAmount = 0;
