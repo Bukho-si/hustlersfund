@@ -58,14 +58,16 @@ export default function AdminLedger() {
                       <div>
                         <p className="text-sm font-medium">{w.memberName}</p>
                         <p className="text-xs text-muted-foreground">
-                          Contributions: {formatCurrency(w.contribution_balance)}
+                          Savings: {formatCurrency(w.contribution_balance)}
+                          {w.joining_fee_balance > 0 && ` • Joining: ${formatCurrency(w.joining_fee_balance)}`}
+                          {w.emergency_contributions_total > 0 && ` • Emergency: ${formatCurrency(w.emergency_contributions_total)}`}
                           {w.petrol_loan_balance > 0 && ` • Petrol: -${formatCurrency(w.petrol_loan_balance)}`}
                           {w.personal_loan_balance > 0 && ` • Personal: -${formatCurrency(w.personal_loan_balance)}`}
                         </p>
                       </div>
                     </div>
                     <span className="text-sm font-semibold">
-                      {formatCurrency(w.contribution_balance + w.joining_fee_balance + w.emergency_contributions_total)}
+                      {formatCurrency(w.contribution_balance)}
                     </span>
                   </div>
                 ))}

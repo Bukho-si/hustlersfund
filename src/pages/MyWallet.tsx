@@ -88,7 +88,7 @@ export default function MyWallet() {
   const joiningFeePaid = wallet?.joining_fee_balance || profile?.joining_fee_paid_total || 0;
   const joiningFeeProgress = joiningFeeTotal > 0 ? Math.min((joiningFeePaid / joiningFeeTotal) * 100, 100) : 0;
 
-  const totalContributions = (wallet?.contribution_balance || 0) + (wallet?.joining_fee_balance || 0);
+  const totalContributions = wallet?.contribution_balance || 0;
   const totalOutstanding = (catchUp ?? []).reduce((s, o) => s + Number(o.amount_due || 0), 0);
 
   if (walletLoading) {
@@ -117,11 +117,11 @@ export default function MyWallet() {
               <PiggyBank className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-primary-foreground/60 text-xs font-medium">Total Contributions</p>
+              <p className="text-primary-foreground/60 text-xs font-medium">Savings</p>
               <p className="text-2xl font-bold tracking-tight">{formatCurrency(totalContributions)}</p>
             </div>
           </div>
-          <p className="text-primary-foreground/40 text-[11px] mt-2">Your member savings — not affected by loans</p>
+          <p className="text-primary-foreground/40 text-[11px] mt-2">Verified savings — loans, fees and emergency are separate</p>
         </CardContent>
       </Card>
 

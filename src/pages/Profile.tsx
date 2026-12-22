@@ -160,7 +160,7 @@ export default function Profile() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-lg">{formatCurrency((wallet?.contribution_balance || 0) + (wallet?.joining_fee_balance || 0))}</span>
+                <span className="font-bold text-lg">{formatCurrency(wallet?.contribution_balance || 0)}</span>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
