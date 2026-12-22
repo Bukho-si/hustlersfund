@@ -1426,6 +1426,16 @@ export type Database = {
           week_start_date: string
         }[]
       }
+      member_register: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cycle_id: string
+          full_name: string
+          member_user_id: string
+          status: string
+          week_start_date: string
+        }[]
+      }
       preview_profit_distribution: {
         Args: Record<PropertyKey, never>
         Returns: Json

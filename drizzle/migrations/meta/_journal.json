@@ -99,6 +99,13 @@
       "when": 1797918050870,
       "tag": "0013_arrears_register",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797918152974,
+      "tag": "0014_member_register",
+      "breakpoints": true
     }
   ]
 }
