@@ -141,6 +141,13 @@
       "when": 1797927084403,
       "tag": "0019_season_schema_and_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797927337992,
+      "tag": "0020_season_aware_writes",
+      "breakpoints": true
     }
   ]
 }
