@@ -1326,6 +1326,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      allocate_contribution: {
+        Args: { _amount: number; _member_user_id: string }
+        Returns: number
+      }
       acknowledge_exit_settlement: {
         Args: { _settlement_id: string }
         Returns: Json
