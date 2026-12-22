@@ -84,6 +84,8 @@ Keep regression tests for financial rules and access. Database integration tests
 
 ## Delivery order
 
+DeepSeek is handling implementation at the owner's request. Use this plan as the review checklist, not permission for a parallel implementation. When its changes arrive, inspect the repository and live deployment separately, report gaps, and verify the season controls and member opt-in before recommending any live financial action.
+
 1. Season schema and archive/opening-boundary rules with automated tests.
 2. Season-aware contributions, balances and carried debt across all affected paths.
 3. Working official Seasons controls and member opt-in.
