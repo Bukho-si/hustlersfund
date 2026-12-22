@@ -122,6 +122,45 @@ export type Database = {
         }
         Relationships: []
       }
+      contribution_obligations: {
+        Row: {
+          amount_due: number
+          created_at: string
+          cycle_id: string
+          due_on: string | null
+          id: string
+          member_user_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_due?: number
+          created_at?: string
+          cycle_id: string
+          due_on?: string | null
+          id?: string
+          member_user_id: string
+          status?: string
+        }
+        Update: {
+          amount_due?: number
+          created_at?: string
+          cycle_id?: string
+          due_on?: string | null
+          id?: string
+          member_user_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contribution_obligations_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "contribution_cycles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contribution_settings: {
         Row: {
           accident_emergency_amount: number
@@ -777,6 +816,7 @@ export type Database = {
       }
       member_wallets: {
         Row: {
+          advance_credit: number
           contribution_balance: number
           emergency_contributions_total: number
           id: string
@@ -788,6 +828,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          advance_credit?: number
           contribution_balance?: number
           emergency_contributions_total?: number
           id?: string
@@ -798,6 +839,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          advance_credit?: number
           contribution_balance?: number
           emergency_contributions_total?: number
           id?: string
