@@ -20,6 +20,43 @@ export const LOSS_OF_BENEFICIARY_CONTRIBUTION = 200;
 // Timezone
 export const TIMEZONE = 'Africa/Johannesburg';
 
+const asDisplayDate = (date: string | Date): Date => {
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return new Date(`${date}T12:00:00Z`);
+  }
+  return new Date(date);
+};
+
+export const getSastDateKey = (date: Date = new Date()): string => {
+  const parts = new Intl.DateTimeFormat('en-ZA', {
+    timeZone: TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value || '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+};
+
+export const formatSastDate = (date: string | Date, includeYear = false): string => {
+  return new Intl.DateTimeFormat('en-ZA', {
+    timeZone: TIMEZONE,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(includeYear ? { year: 'numeric' as const } : {}),
+  }).format(asDisplayDate(date));
+};
+
+export const formatSastTime = (date: string | Date): string => {
+  return new Intl.DateTimeFormat('en-ZA', {
+    timeZone: TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(asDisplayDate(date));
+};
+
 // Legacy slot-based calculation helpers (use useContributionSettings hook versions instead)
 export const getJoiningFeeTotal = (slots: number) => JOINING_FEE * slots;
 export const getWeeklySubscription = (slots: number) => WEEKLY_SUBSCRIPTION * slots;

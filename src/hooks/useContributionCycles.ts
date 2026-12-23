@@ -1,6 +1,7 @@
  import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
  import { supabase } from '@/integrations/supabase/client';
  import { useToast } from '@/hooks/use-toast';
+import { getSastDateKey } from '@/lib/constants';
 
 export interface ContributionCycle {
   id: string;
@@ -67,13 +68,16 @@ export function useDeleteCycle() {
 }
  
  export function useCurrentCycle() {
+   const today = getSastDateKey();
    return useQuery({
-     queryKey: ['current-contribution-cycle'],
+     queryKey: ['current-contribution-cycle', today],
      queryFn: async () => {
        const { data, error } = await supabase
          .from('contribution_cycles')
          .select('*')
          .eq('is_closed', false)
+         .lte('week_start_date', today)
+         .gte('week_end_date', today)
          .order('week_start_date', { ascending: false })
          .limit(1)
          .maybeSingle();
@@ -81,6 +85,7 @@ export function useDeleteCycle() {
        if (error) throw error;
        return data as ContributionCycle | null;
      },
+     staleTime: 60_000,
    });
  }
  

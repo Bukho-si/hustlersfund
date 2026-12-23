@@ -1,11 +1,13 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyWallet, useWalletTransactions, getWalletTransactionLabel, isWalletDebitTransaction } from '@/hooks/useWallet';
+import { useMemberSeason } from '@/hooks/useMemberSeason';
 import { formatCurrency, formatDateTime } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
 import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock, ClipboardList } from 'lucide-react';
@@ -24,6 +26,8 @@ export default function MyWallet() {
     memberUserId: user?.id,
     limit: 30,
   });
+  const { activeSeason, enrolment } = useMemberSeason();
+  const [showFullRegister, setShowFullRegister] = useState(false);
 
   const [profile, setProfile] = useState<{ membership_slots: number; joining_fee_paid_total: number; joining_fee_paid: boolean } | null>(null);
 
@@ -51,21 +55,6 @@ export default function MyWallet() {
     },
     enabled: !!user?.id,
     refetchInterval: 30000,
-  });
-
-  const { data: activeSeason } = useQuery({
-    queryKey: ['wallet-active-season'],
-    queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from('seasons')
-        .select('id')
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data ?? null;
-    },
   });
 
   const { data: catchUp } = useQuery({
@@ -109,6 +98,9 @@ export default function MyWallet() {
 
   const totalContributions = wallet?.contribution_balance || 0;
   const totalOutstanding = (catchUp ?? []).reduce((s, o) => s + Number(o.amount_due || 0), 0);
+  const paidWeeks = (myRegister ?? []).filter((row) => row.status === 'paid').length;
+  const openWeeks = (myRegister ?? []).filter((row) => row.status === 'default').length;
+  const visibleRegister = showFullRegister ? (myRegister ?? []) : (myRegister ?? []).slice(0, 4);
 
   if (walletLoading) {
     return (
@@ -128,19 +120,19 @@ export default function MyWallet() {
       <PageHeader title="My Wallet" subtitle="Your financial overview" />
 
       {/* Total Contributions - Hero Card */}
-      <Card className="mb-4 bg-primary text-primary-foreground animate-fade-in overflow-hidden relative">
+      <Card className="mb-4 bg-hero text-hero-foreground animate-fade-in overflow-hidden relative">
         <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-accent/10 -translate-y-8 translate-x-8" />
         <CardContent className="p-5 relative">
           <div className="flex items-center gap-3.5 mb-1">
-            <div className="fintech-icon-box bg-primary-foreground/10">
+            <div className="fintech-icon-box bg-hero-foreground/10">
               <PiggyBank className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-primary-foreground/60 text-xs font-medium">Savings</p>
+              <p className="text-hero-foreground/60 text-xs font-medium">Savings</p>
               <p className="text-2xl font-bold tracking-tight">{formatCurrency(totalContributions)}</p>
             </div>
           </div>
-          <p className="text-primary-foreground/40 text-[11px] mt-2">Verified savings — loans, fees and emergency are separate</p>
+          <p className="text-hero-foreground/40 text-[11px] mt-2">Verified savings — loans, fees and emergency are separate</p>
         </CardContent>
       </Card>
 
@@ -184,28 +176,36 @@ export default function MyWallet() {
       )}
 
       {/* Your register */}
-      {(myRegister?.length ?? 0) > 0 && (
+      {enrolment && (myRegister?.length ?? 0) > 0 && (
         <Card className="mb-4 animate-fade-in" style={{ animationDelay: '0.09s' }}>
           <CardContent className="p-5">
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-4">
               <div className="fintech-icon-box-sm bg-muted">
                 <ClipboardList className="h-4 w-4 text-muted-foreground" />
               </div>
-              <h3 className="font-semibold text-sm">Your register</h3>
+              <div className="flex-1">
+                <h3 className="font-semibold text-sm">Your register</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{paidWeeks} paid · {openWeeks} open · {myRegister?.length || 0} weeks</p>
+              </div>
             </div>
             <div className="space-y-1.5">
-              {(myRegister ?? []).map((r) => (
-                <div key={r.cycle_id} className="flex items-center justify-between py-1.5 border-b border-border/30 last:border-0">
+              {visibleRegister.map((r) => (
+                <div key={r.cycle_id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
                   <span className="text-xs text-muted-foreground">Week of {formatDate(r.week_start_date)}</span>
-                  <span className="text-sm font-medium">
-                    {r.status === 'paid' ? '✅ Paid'
-                      : r.status === 'default' ? '❌ Default'
-                      : r.status === 'not_due' ? '— Not due'
-                      : '🅾️ Not joined'}
+                  <span className={`text-xs font-semibold ${r.status === 'paid' ? 'text-success' : r.status === 'default' ? 'text-warning' : 'text-muted-foreground'}`}>
+                    {r.status === 'paid' ? 'Paid'
+                      : r.status === 'default' ? 'Catch up'
+                      : r.status === 'not_due' ? 'Upcoming'
+                      : 'Not joined'}
                   </span>
                 </div>
               ))}
             </div>
+            {(myRegister?.length || 0) > 4 && (
+              <Button variant="ghost" size="sm" className="w-full mt-3 text-accent" onClick={() => setShowFullRegister((value) => !value)}>
+                {showFullRegister ? 'Show fewer weeks' : 'View full register'}
+              </Button>
+            )}
           </CardContent>
         </Card>
       )}
