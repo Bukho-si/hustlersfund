@@ -964,6 +964,7 @@ export type Database = {
           cash_fee_amount: number
           created_at: string
           cycle_id: string | null
+          emergency_due_id: string | null
           emergency_total_amount: number
           id: string
           joining_fee_amount: number
@@ -991,6 +992,7 @@ export type Database = {
           cash_fee_amount?: number
           created_at?: string
           cycle_id?: string | null
+          emergency_due_id?: string | null
           emergency_total_amount?: number
           id?: string
           joining_fee_amount?: number
@@ -1017,6 +1019,7 @@ export type Database = {
           cash_fee_amount?: number
           created_at?: string
           cycle_id?: string | null
+          emergency_due_id?: string | null
           emergency_total_amount?: number
           id?: string
           joining_fee_amount?: number
@@ -1044,6 +1047,13 @@ export type Database = {
             columns: ["cycle_id"]
             isOneToOne: false
             referencedRelation: "contribution_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_emergency_due_id_fkey"
+            columns: ["emergency_due_id"]
+            isOneToOne: false
+            referencedRelation: "emergency_dues"
             referencedColumns: ["id"]
           },
           {
@@ -1696,6 +1706,19 @@ export type Database = {
       }
       set_catch_up_freeze: { Args: { _frozen: boolean }; Returns: Json }
       settle_loan_from_savings: { Args: { _loan_id: string }; Returns: Json }
+      submit_member_payment: {
+        Args: {
+          _amount: number
+          _category: string
+          _emergency_due_id?: string
+          _loan_id?: string
+          _loan_repayment_type?: string
+          _method: string
+          _notes?: string
+          _proof_file_url: string
+        }
+        Returns: Json
+      }
       supersede_exit_settlement: {
         Args: { _reason: string; _settlement_id: string }
         Returns: Json

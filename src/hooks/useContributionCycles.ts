@@ -10,6 +10,7 @@ export interface ContributionCycle {
   deadline: string;
   closes_on: string;
   is_closed: boolean;
+  season_id: string | null;
   created_at: string;
 }
 

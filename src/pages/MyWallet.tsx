@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,11 +11,10 @@ import { useMyWallet, useWalletTransactions, getWalletTransactionLabel, isWallet
 import { useMemberSeason } from '@/hooks/useMemberSeason';
 import { formatCurrency, formatDateTime } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
-import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock, ClipboardList } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, ArrowRight, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet, CreditCard, Clock, ClipboardList } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { yearEndRpc } from '@/lib/yearEndRpc';
 import { formatDate } from '@/lib/constants';
-import { MySeasonCard } from '@/components/MySeasonCard';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
@@ -136,8 +136,20 @@ export default function MyWallet() {
         </CardContent>
       </Card>
 
-      {/* My Season */}
-      <MySeasonCard />
+      {/* Season enrolment lives on Home; Wallet keeps only a compact status link. */}
+      {activeSeason && (
+        <Card className="mb-4">
+          <Link to="/dashboard" className="block">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{activeSeason.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{enrolment ? `${enrolment.slots} ${enrolment.slots === 1 ? 'slot' : 'slots'} · Joined` : 'Not joined · Choose your slots'}</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-accent" />
+            </CardContent>
+          </Link>
+        </Card>
+      )}
 
       {/* Advance Credit (paid ahead) */}
       {(wallet?.advance_credit || 0) > 0 && (

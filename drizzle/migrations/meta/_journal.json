@@ -225,6 +225,13 @@
       "when": 1797931252942,
       "tag": "0031_season_closure_and_freeze",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798042697779,
+      "tag": "0032_unified_member_payment_categories",
+      "breakpoints": true
     }
   ]
 }

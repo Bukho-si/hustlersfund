@@ -16,3 +16,4 @@
 - [x] Resolve year-end app-check failures using explicit pending SQL contracts on the existing client, preserve server errors, and handle older settings/transfer rows without editing generated types or activating financial routines.
 - [ ] Review and deploy pending year-end SQL workflows against isolated data before using register, exit, transfer, contribution-freeze or profit-preview actions live; compile-time contracts do not establish deployment or financial correctness.
 - [x] Redesign the member home around current payment status and season progress; simplify the wallet and navigation, with a prominent always-visible Pay action.
+- [ ] Remove repeated member-screen content and unify Pay for available weekly, joining-fee, loan and emergency payments with custom amounts, proof and server-side validation.
