@@ -30,6 +30,7 @@ interface Payment {
   id: string;
   total_amount: number;
   base_amount: number;
+  loan_repayment_amount: number;
   joining_fee_amount: number;
   late_fine_amount: number;
   cash_fee_amount: number;
@@ -227,6 +228,11 @@ export function MemberPaymentsDialog({
                   <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
                     {payment.base_amount > 0 && (
                       <span>Weekly: {formatCurrency(payment.base_amount)}</span>
+                    )}
+                    {payment.loan_repayment_amount > 0 && (
+                      <span className="text-info">
+                        Loan: {formatCurrency(payment.loan_repayment_amount)}
+                      </span>
                     )}
                     {payment.joining_fee_amount > 0 && (
                       <span className="text-accent">

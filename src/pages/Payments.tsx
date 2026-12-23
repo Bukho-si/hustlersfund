@@ -26,6 +26,7 @@ interface Payment {
   id: string;
   method: string;
   base_amount: number;
+  loan_repayment_amount: number;
   joining_fee_amount: number;
   late_fine_amount: number;
   cash_fee_amount: number;
@@ -159,10 +160,18 @@ export default function Payments() {
                 </div>
 
                 <div className="space-y-1 text-sm">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Weekly subscription</span>
-                    <span>{formatCurrency(Number(payment.base_amount))}</span>
-                  </div>
+                  {Number(payment.base_amount) > 0 && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Weekly subscription</span>
+                      <span>{formatCurrency(Number(payment.base_amount))}</span>
+                    </div>
+                  )}
+                  {Number(payment.loan_repayment_amount) > 0 && (
+                    <div className="flex justify-between text-info">
+                      <span>Loan repayment</span>
+                      <span>{formatCurrency(Number(payment.loan_repayment_amount))}</span>
+                    </div>
+                  )}
                   {Number(payment.joining_fee_amount) > 0 && (
                     <div className="flex justify-between text-muted-foreground">
                       <span>Joining fee</span>

@@ -10,7 +10,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency, formatDate } from '@/lib/constants';
-import { useContributionSettings, getJoiningFeeTotal } from '@/hooks/useContributionSettings';
 import { EditPaymentDialog } from '@/components/admin/EditPaymentDialog';
 import { PaymentHistoryDialog } from '@/components/admin/PaymentHistoryDialog';
 import { VerifiedPaymentsList } from '@/components/admin/VerifiedPaymentsList';
@@ -32,6 +31,7 @@ interface PaymentWithProfile {
   member_user_id: string;
   method: string;
   base_amount: number;
+  loan_repayment_amount: number;
   joining_fee_amount: number;
   late_fine_amount: number;
   cash_fee_amount: number;
@@ -51,7 +51,6 @@ interface PaymentWithProfile {
 export default function AdminVerify() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { settings } = useContributionSettings();
   const [payments, setPayments] = useState<PaymentWithProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -109,21 +108,6 @@ export default function AdminVerify() {
         .eq('id', paymentId);
 
       if (error) throw error;
-
-      if (payment && Number(payment.joining_fee_amount) > 0 && payment.profile) {
-        const slots = payment.profile.membership_slots || 1;
-        const currentPaidTotal = payment.profile.joining_fee_paid_total || 0;
-        const newPaidTotal = currentPaidTotal + Number(payment.joining_fee_amount);
-        const joiningFeeTotal = getJoiningFeeTotal(slots, settings);
-        
-        await supabase
-          .from('member_profiles')
-          .update({ 
-            joining_fee_paid_total: newPaidTotal,
-            joining_fee_paid: newPaidTotal >= joiningFeeTotal 
-          })
-          .eq('user_id', payment.member_user_id);
-      }
 
       toast({
         title: 'Payment verified',
@@ -257,10 +241,18 @@ export default function AdminVerify() {
                   </div>
 
                   <div className="space-y-1 text-xs text-muted-foreground mb-3">
-                    <div className="flex justify-between">
-                      <span>Weekly</span>
-                      <span>{formatCurrency(Number(payment.base_amount))}</span>
-                    </div>
+                    {Number(payment.base_amount) > 0 && (
+                      <div className="flex justify-between">
+                        <span>Weekly</span>
+                        <span>{formatCurrency(Number(payment.base_amount))}</span>
+                      </div>
+                    )}
+                    {Number(payment.loan_repayment_amount) > 0 && (
+                      <div className="flex justify-between text-info">
+                        <span>Loan repayment</span>
+                        <span>{formatCurrency(Number(payment.loan_repayment_amount))}</span>
+                      </div>
+                    )}
                     {Number(payment.joining_fee_amount) > 0 && (
                       <div className="flex justify-between text-accent">
                         <span>Joining fee</span>
