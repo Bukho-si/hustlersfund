@@ -1,120 +1,121 @@
-# Member home: my week at a glance
+# Simplify the member experience
 
-## Current findings
+## What is causing the clutter
 
-The phone-sized member view has a greeting and one weekly payment card, followed by a large empty area. Four concrete problems make it feel unfinished:
+The current member redesign repeats information instead of focusing each screen on one job:
 
-- The dashboard chooses the newest open contribution week, not the week containing today. With the 2027 season open, it currently shows “Week Nov 1–7” before the season has even started.
-- The deadline is displayed in the browser’s timezone, showing 21:59 instead of the club’s Wednesday 23:59 South African deadline.
-- Before joining, the wallet displays all 40 future weeks as separate “Not joined” rows.
-- Seven bottom-navigation destinations overflow horizontally; “Activity” is clipped on a phone.
+- Home shows the full season card, then another season summary, then a recent-activity card.
+- The header separately repeats membership status and slot information already relevant to the payment card.
+- Wallet repeats the full season enrolment card shown on Home.
+- Submit Payment separates method, amount and proof into multiple bordered cards. Its no-week/not-joined notices can appear above the form while the form repeats the same explanation.
+- Several screens repeat the weekly rate, slot count, total and season dates in different boxes.
 
-## Recommended direction
+## Design rule
 
-Make Home a calm, action-first screen that answers three questions immediately:
+**One screen, one job; one card, one main action.**
 
-1. What do I need to pay or do now?
-2. Has my latest payment been received and verified?
-3. How is my season progressing?
+- Home: join the season or pay the current contribution.
+- Wallet: savings, debt and transaction details.
+- Pay: choose method, enter amount and add proof.
+- Statement and Activity: history. They do not need another summary on Home.
 
-Keep detailed loans, transactions and the full register in their dedicated sections. Do not turn Home into another financial report.
+Keep the prominent yellow Pay navigation button. Remove content rather than rearranging the same content into new cards.
+
+## 1. Reduce Home to a greeting and one main card
+
+Remove the avatar, “My Hustlers Fund” label, status/slot badge row, Refresh button, separate season-summary card and Recent Activity card. Keep the Admin link only for officials.
+
+### Before joining
 
 ```text
-Hi, Bukhosi                         2 slots
-
-THIS WEEK'S CONTRIBUTION            DUE
-R300.00
-Due Wednesday, 3 February at 23:59 SAST
-
-R150 × 2 slots                 View breakdown
-[ Submit payment ]
+Hi, Bukhosi
 
 2027 SEASON
-Week 1 of 40                      1–8 February
-[progress indicator]
-Savings R0.00        Paid ahead R0.00
+Starts 1 February · 40 weeks
 
-RECENT ACTIVITY
-No verified payments this season
-[ View my statement ]
+Slots                    −  1  +
 
-Home    Wallet       Pay       Loans       More
+R150 per week
+
+[ Join season ]
 ```
 
-## 1. Replace the generic card with one clear status card
+This is the only season block on the page. Do not follow it with another season name, start date, enrolment badge, savings boxes or empty activity message.
 
-Use one dominant navy card with a large amount, a visible status and one primary yellow action. Remove the waving emoji and repeated boxes inside boxes.
+### Joined, before the season starts
 
-The card must change with the member’s real situation:
+Show one short confirmation in the same card: “You’re joined”, the confirmed slots and weekly total, and the start date. No additional summary card.
 
-- **Not joined:** “Your 2027 season starts here”, the start date, season length, slot selector, live weekly total and “Join 2027 season”. No payment amount or Submit Payment button is presented as due.
-- **Joined, before kick-off:** “You’re in for 2027”, confirmed slots and weekly total, plus a countdown to the first contribution week.
-- **Payment due:** large slot-based total, current week dates, Wednesday 23:59 SAST deadline and “Submit payment”.
-- **Submitted:** “Waiting for verification”, submitted amount and date, and “View payment”. Do not show the member as paid yet.
-- **Verified:** green “You’re up to date”, verified amount and date, and the next contribution week.
-- **Paid ahead:** weeks or amount covered by advance credit, clearly described as coverage already included in savings.
-- **Arrears:** outstanding amount and number of open weeks, with “Catch up” and a short breakdown.
+### During a contribution week
 
-Joining fees, multiple slots and other charges remain itemised in an expandable breakdown. No financial calculation or payment rule changes are part of this visual redesign.
+```text
+Hi, Bukhosi
 
-## 2. Add a compact season summary
+THIS WEEK                    DUE
+R300
 
-Below the main action, show one lightweight season panel:
+R150 × 2 slots
+Due Wednesday at 23:59 SAST
 
-- Season name and current week number, such as “Week 8 of 40”.
-- A progress indicator based on elapsed contribution weeks, not money paid.
-- Current-season verified savings and paid-ahead coverage.
-- A link to the member’s statement.
+[ Pay R300 ]
+```
 
-Before the season starts, show the confirmed season dates instead of a false week number. Never include 2026 savings in the 2027 progress display.
+- Keep an optional simple breakdown for joining fees or other charges.
+- Submitted and verified states use the same card with one short status message and one action.
+- Arrears appear as one line inside this card, not another warning box.
+- Remove Recent Activity and separate savings/paid-ahead boxes from Home; they remain available in Wallet, Statement and Activity.
 
-## 3. Add useful recent activity
+## 2. Make Wallet a financial summary, not another Home
 
-Show at most three recent member events: a verified contribution, a payment awaiting verification, a loan repayment or an official notice. Use plain descriptions and dates, with “View statement” or “View all activity”.
+- Remove the full season enrolment form from Wallet.
+- Use at most one compact season row, such as “2027 Season · Joined”, linking back to Home when action is required.
+- Keep the savings summary, outstanding contributions, loans and transactions.
+- Keep the shortened register introduced in the previous change; do not restore the 40 repetitive pre-join rows.
+- Remove any repeated season dates, slot selector and weekly-total panel from Wallet.
 
-When nothing has happened in the new season, use one short empty state rather than leaving a large blank screen.
+## 3. Turn Submit Payment into one continuous form
 
-## 4. Simplify the wallet and navigation
+Replace the separate Payment Method, Amount Breakdown and Proof of Payment cards with one form surface and simple section spacing.
 
-- Keep the wallet’s savings summary, season enrolment and outstanding-loan sections.
-- Replace the 40 “Not joined” rows with one explanation and the Join Season action.
-- After enrolment, summarise the register as paid, due and upcoming counts; show the next few weeks and provide “View full register”.
-- Reduce the bottom navigation to five destinations: **Home, Wallet, Pay, Loans and More**.
-- Put Statement, Emergency, Activity and Profile in an accessible More sheet. Highlight the current section and keep every destination reachable without horizontal scrolling.
+1. **Payment method:** two compact EFT/Cash choices, not two large radio cards.
+2. **Amount:** quick amount choices where applicable, one amount field and one total.
+3. **Proof:** one compact upload area.
+4. **Action:** one bright yellow Submit Payment button.
 
-## 5. Apply a consistent visual hierarchy
+Do not show the amount both in a large total row and again in the submit button. Keep the total in the summary and label the button simply “Submit payment”.
 
-Retain Plus Jakarta Sans, the soft neutral background, rounded white cards, navy and yellow brand tokens. Use stronger typography and spacing rather than more decoration:
+When a member has not joined or no contribution week is open, show one clear message with one action and hide the irrelevant subscription form. Loan repayment remains available where the existing rules allow it.
 
-- One dominant status card per screen.
-- Large tabular numerals for money.
-- Small, readable status badges using semantic success, warning and destructive tokens.
-- Fewer competing icons and borders; no hard-coded colour utilities.
-- Comfortable touch targets, visible keyboard focus and sufficient contrast in light and dark modes.
+Change the not-joined action to return to Home, where season enrolment now lives. Preserve all amount calculations, upload rules, validation, submission locking and server-side payment gates.
+
+## 4. Keep the visual treatment quiet
+
+- Retain the navy hero and yellow action tokens, with readable contrast in both themes.
+- Use fewer icons, badges, borders, labels and nested boxes.
+- Use plain language and short sentences.
+- Keep the five-item navigation with the raised yellow Pay action unchanged.
+- Prefer whitespace and typography over additional cards or decorative elements.
 
 ## Technical details
 
-- Make current-week selection date- and season-aware. Only a week containing today can be “current”; future and closed weeks must not appear as payable current dues.
-- Format contribution deadlines explicitly in `Africa/Johannesburg` and include the year where dates could be ambiguous.
-- Reuse the existing season, enrolment, payment, wallet and register records. No schema change is required for this redesign.
-- Build a shared member-status presentation model so Home, Wallet and Payment Submit agree on enrolment, slots, due amount and payment state.
-- Preserve the 2026 read-only archive, carried loan balances and all existing financial rules.
+- Keep the corrected date-aware current-week query, South African deadline formatting and shared season/enrolment data hook.
+- Remove queries and imports that exist only for the Home recent-activity and duplicate season-summary sections.
+- Reuse the existing member-status presentation rules; this is a presentation simplification, not a financial-rule change.
+- No schema changes, payment mutations or real-member enrolments are needed.
 
 ## Verification
 
-Use browser fixtures or isolated test data, never real member payment mutations, to check:
-
-1. Not joined and joined-before-February states show no false current due.
-2. Two slots at R150 display R300, and delayed profile/settings loading cannot revert to one slot.
-3. Due, submitted, verified, paid-ahead and arrears states have the correct wording and action.
-4. Every deadline displays Wednesday 23:59 SAST.
-5. Pre-join wallets do not render 40 repetitive rows.
-6. Navigation fits at 390×844 and the current 672×928 viewport, and remains usable at desktop width.
-7. Existing tests and the app check pass; add focused regression tests for current-week selection and slot-based display amounts.
+- At 390×844 and 672×928, Home contains one main card and no repeated season summary.
+- “2027 Season”, its start date, slots and weekly total appear only once per screen.
+- Wallet contains no second enrolment form or 40-row not-joined register.
+- Submit Payment presents one continuous form; blocked states do not repeat the same explanation.
+- Due, submitted, verified, arrears and pre-season states still select the correct action.
+- Two slots at R150 still produce R300; deadlines remain Wednesday 23:59 SAST.
+- Check light and dark themes, run the full tests and retain focused member-state regression coverage.
 
 ## Delivery order
 
-1. Correct current-week, timezone and pre-season states.
-2. Build the new Home status card, season summary and recent activity.
-3. Simplify Wallet and the member navigation.
-4. Run the state, phone-layout and regression checks before publishing.
+1. Strip Home to one primary card and remove duplicate queries/content.
+2. Remove the full enrolment form from Wallet and link season actions to Home.
+3. Consolidate Submit Payment into one form with one blocked-state message.
+4. Verify both phone widths, both themes and all existing financial presentation tests.
