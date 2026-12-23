@@ -10,9 +10,9 @@ const mocks = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   profile: null as unknown as Promise<unknown>,
   season: null as unknown,
-  cycle: { id: 'current-cycle', week_start_date: '2026-02-09' } as unknown,
+  cycle: null as unknown,
   enrolment: null as unknown,
-  insert: vi.fn().mockResolvedValue({ error: null }),
+  rpc: vi.fn().mockResolvedValue({ data: [], error: null }),
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }));
@@ -22,14 +22,15 @@ vi.mock('@/hooks/useContributionSettings', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/hooks/useContributionSettings')>(),
   useContributionSettings: () => ({ settings: mocks.settings }),
 }));
+vi.mock('@/lib/imageCompression', () => ({ compressImageFile: vi.fn((file: File) => Promise.resolve(file)) }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    rpc: vi.fn().mockResolvedValue({ data: [], error: null }),
+    rpc: mocks.rpc,
     from: (table: string) => {
       const query: any = {
         select: () => query, eq: () => query, in: () => query,
-        gte: () => query, lte: () => query,
-        order: () => query, limit: () => query, insert: mocks.insert,
+        gt: () => query, gte: () => query, lte: () => query,
+        order: () => query, limit: () => query,
         maybeSingle: () => {
           if (table === 'member_profiles') return mocks.profile;
           if (table === 'seasons') return Promise.resolve({ data: mocks.season, error: null });
@@ -48,14 +49,20 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 let resolveProfile: (value: unknown) => void;
+let queryClient: QueryClient;
+
 function paymentForm() {
   return (
     <MemoryRouter initialEntries={['/payments/submit']}>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider client={queryClient}>
         <PaymentSubmit />
       </QueryClientProvider>
     </MemoryRouter>
   );
+}
+
+function activeEnrolment(slots = 3) {
+  return { id: 'enrol-1', season_id: 'season-2027', member_user_id: 'trial-member', slots, joined_at: '2027-02-01T00:00:00Z' };
 }
 
 beforeEach(() => {
@@ -64,13 +71,15 @@ beforeEach(() => {
     unobserve() {}
     disconnect() {}
   });
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   mocks.settings = { ...DEFAULT_CONTRIBUTION_SETTINGS };
   mocks.profile = new Promise(resolve => { resolveProfile = resolve; });
-  mocks.season = null;
-  mocks.cycle = { id: 'current-cycle', week_start_date: '2026-02-09' };
-  mocks.enrolment = null;
-  mocks.insert.mockClear();
+  mocks.season = { id: 'season-2027', label: '2027 Season', start_date: '2027-02-01', end_date: '2027-11-14', weeks: 40, status: 'active' };
+  mocks.cycle = { id: 'current-cycle', week_start_date: '2027-02-09', week_end_date: '2027-02-15', deadline: '2027-02-11T21:59:59Z', is_closed: false, season_id: 'season-2027' };
+  mocks.enrolment = activeEnrolment(3);
+  mocks.rpc.mockClear();
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -82,53 +91,59 @@ async function loadProfile(slots = 3) {
   }));
 }
 
-describe('weekly payment defaults', () => {
-  it('updates an untouched payment to R450 when the three-slot profile arrives', async () => {
+describe('unified pay', () => {
+  it('suggests the three-slot weekly amount', async () => {
     render(paymentForm());
-    expect(screen.getByLabelText('Weekly subscription')).toHaveValue(150);
     await loadProfile();
-    expect(screen.getByLabelText('Weekly subscription')).toHaveValue(450);
-    expect(screen.getByRole('button', { name: 'Submit Payment (R450,00)' })).toBeEnabled();
+    expect(await screen.findByLabelText('Payment amount')).toHaveValue(450);
+    expect(screen.getByRole('button', { name: 'Submit payment' })).toBeEnabled();
   });
 
-  it('updates the untouched amount when configured rates arrive after the profile', async () => {
+  it('suggests R300 for two slots at R150', async () => {
+    mocks.enrolment = activeEnrolment(2);
+    render(paymentForm());
+    await loadProfile(2);
+    expect(await screen.findByLabelText('Payment amount')).toHaveValue(300);
+  });
+
+  it('updates the untouched amount when the configured rate changes', async () => {
     const view = render(paymentForm());
     await loadProfile();
+    expect(await screen.findByLabelText('Payment amount')).toHaveValue(450);
     mocks.settings = { ...mocks.settings, weekly_subscription_amount: 200 };
     view.rerender(paymentForm());
-    expect(screen.getByLabelText('Weekly subscription')).toHaveValue(600);
+    expect(await screen.findByLabelText('Payment amount')).toHaveValue(600);
   });
 
-  it('preserves a member-entered amount when profile and settings arrive', async () => {
+  it('preserves a member-entered amount when settings change', async () => {
     const view = render(paymentForm());
-    fireEvent.change(screen.getByLabelText('Weekly subscription'), { target: { value: '750' } });
     await loadProfile();
+    const amountInput = await screen.findByLabelText('Payment amount');
+    fireEvent.change(amountInput, { target: { value: '750' } });
     mocks.settings = { ...mocks.settings, weekly_subscription_amount: 200 };
     view.rerender(paymentForm());
-    expect(screen.getByLabelText('Weekly subscription')).toHaveValue(750);
-    fireEvent.click(screen.getByRole('button', { name: 'This week R600,00' }));
-    expect(screen.getByLabelText('Weekly subscription')).toHaveValue(600);
+    expect(await screen.findByLabelText('Payment amount')).toHaveValue(750);
   });
 
-  it('blocks subscriptions before the active season starts without blocking future loan repayments', async () => {
-    mocks.season = { id: 'season-2027', label: '2027 Season', start_date: '2027-02-01' };
+  it('blocks the weekly category before the season starts', async () => {
+    mocks.season = { id: 'season-2027', label: '2027 Season', start_date: '2099-02-01', end_date: '2099-11-14', weeks: 40, status: 'active' };
     mocks.cycle = null;
-    mocks.enrolment = { slots: 3 };
     render(paymentForm());
     await loadProfile();
-    expect(await screen.findByText('2027 Season starts on 2027-02-01. Loan repayments remain available.')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'No Open Contribution Week' })).toBeDisabled();
-    expect(screen.queryByLabelText('Weekly subscription')).not.toBeInTheDocument();
+    expect(await screen.findByText('No payments are currently available')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Back home' })).toBeInTheDocument();
   });
 
-  it('submits the loaded three-slot default as the payment base and total', async () => {
+  it('submits the loaded weekly default through submit_member_payment', async () => {
     const view = render(paymentForm());
     await loadProfile();
+    await screen.findByLabelText('Payment amount');
     const fileInput = view.container.querySelector('input[type="file"]')!;
     fireEvent.change(fileInput, { target: { files: [new File(['proof'], 'proof.pdf', { type: 'application/pdf' })] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Submit Payment (R450,00)' }));
-    await waitFor(() => expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
-      member_user_id: 'trial-member', base_amount: 450, total_amount: 450,
+    fireEvent.click(screen.getByRole('button', { name: 'Submit payment' }));
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith('submit_member_payment', expect.objectContaining({
+      _category: 'weekly',
+      _amount: 450,
     })));
   });
 });
