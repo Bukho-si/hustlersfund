@@ -267,8 +267,8 @@ export default function PaymentSubmit() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)) {
-      toast({ title: 'Invalid file', description: 'Use a JPG, PNG or PDF.', variant: 'destructive' });
+    if (!['image/jpeg', 'image/png', 'image/heic', 'image/heif', 'image/webp', 'application/pdf'].includes(file.type)) {
+      toast({ title: 'Invalid file', description: 'Use a JPG, PNG, HEIC, WebP or PDF.', variant: 'destructive' });
       event.target.value = '';
       return;
     }
@@ -397,9 +397,9 @@ export default function PaymentSubmit() {
               <Label htmlFor="proof-file" className="text-sm font-semibold">Proof of payment</Label>
               <label htmlFor="proof-file" className={cn('mt-2 flex items-center justify-center gap-3 rounded-xl border border-dashed p-4 cursor-pointer text-center', proofFile ? 'border-success bg-success/5' : 'border-input hover:border-accent')}>
                 {proofFile ? <CheckCircle2 className="h-5 w-5 text-success" /> : <Upload className="h-5 w-5 text-muted-foreground" />}
-                <span className="text-sm">{proofFile ? proofFile.name : 'Upload JPG, PNG or PDF · max 5MB'}</span>
+                <span className="text-sm">{proofFile ? proofFile.name : 'Upload JPG, PNG, HEIC, WebP or PDF · max 5MB'}</span>
               </label>
-              <input id="proof-file" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={handleFileChange} className="sr-only" />
+              <input id="proof-file" type="file" accept=".jpg,.jpeg,.png,.heic,.heif,.webp,.pdf" onChange={handleFileChange} className="sr-only" />
             </section>
 
             <section className="mt-5">

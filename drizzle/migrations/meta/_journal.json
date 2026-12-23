@@ -232,6 +232,13 @@
       "when": 1798042697779,
       "tag": "0032_unified_member_payment_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798044830428,
+      "tag": "0033_fix_loan_emergency_payment_cycle",
+      "breakpoints": true
     }
   ]
 }
