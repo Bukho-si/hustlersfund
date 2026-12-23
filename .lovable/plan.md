@@ -1,25 +1,24 @@
-# Simplify the member experience
+# Simplify member screens and unify Pay
 
-## What is causing the clutter
+## What needs to change
 
-The current member redesign repeats information instead of focusing each screen on one job:
+The member redesign currently repeats information instead of focusing each screen on one job:
 
-- Home shows the full season card, then another season summary, then a recent-activity card.
-- The header separately repeats membership status and slot information already relevant to the payment card.
-- Wallet repeats the full season enrolment card shown on Home.
-- Submit Payment separates method, amount and proof into multiple bordered cards. Its no-week/not-joined notices can appear above the form while the form repeats the same explanation.
-- Several screens repeat the weekly rate, slot count, total and season dates in different boxes.
+- Home shows the full season card, another season summary and a recent-activity card.
+- Wallet repeats the full season enrolment form.
+- Submit Payment separates method, amount and proof into several bordered cards, and blocked states can repeat the same explanation.
+- Pay currently supports weekly subscriptions and loan repayments. Joining fees are automatically bundled into weekly payments, and emergency payments are recorded by officials rather than submitted by members.
 
 ## Design rule
 
 **One screen, one job; one card, one main action.**
 
 - Home: join the season or pay the current contribution.
+- Pay: choose what to pay, enter an amount and provide proof.
 - Wallet: savings, debt and transaction details.
-- Pay: choose method, enter amount and add proof.
-- Statement and Activity: history. They do not need another summary on Home.
+- Statement and Activity: history, without another repeated summary on Home.
 
-Keep the prominent yellow Pay navigation button. Remove content rather than rearranging the same content into new cards.
+Keep the prominent yellow Pay navigation button. Remove repeated content rather than rearranging it into new cards.
 
 ## 1. Reduce Home to a greeting and one main card
 
@@ -44,7 +43,7 @@ This is the only season block on the page. Do not follow it with another season 
 
 ### Joined, before the season starts
 
-Show one short confirmation in the same card: “You’re joined”, the confirmed slots and weekly total, and the start date. No additional summary card.
+Show one short confirmation in the same card: “You’re joined”, confirmed slots and weekly total, and the start date. No additional summary card.
 
 ### During a contribution week
 
@@ -60,62 +59,95 @@ Due Wednesday at 23:59 SAST
 [ Pay R300 ]
 ```
 
-- Keep an optional simple breakdown for joining fees or other charges.
-- Submitted and verified states use the same card with one short status message and one action.
+- Keep one optional breakdown for joining fees or other charges.
+- Submitted and verified states reuse this card with one short status message and one action.
 - Arrears appear as one line inside this card, not another warning box.
-- Remove Recent Activity and separate savings/paid-ahead boxes from Home; they remain available in Wallet, Statement and Activity.
+- Savings, paid-ahead details and recent activity remain in Wallet, Statement and Activity.
 
 ## 2. Make Wallet a financial summary, not another Home
 
 - Remove the full season enrolment form from Wallet.
 - Use at most one compact season row, such as “2027 Season · Joined”, linking back to Home when action is required.
-- Keep the savings summary, outstanding contributions, loans and transactions.
-- Keep the shortened register introduced in the previous change; do not restore the 40 repetitive pre-join rows.
-- Remove any repeated season dates, slot selector and weekly-total panel from Wallet.
+- Keep savings, outstanding contributions, loans, the shortened register and transactions.
+- Do not restore the 40 repetitive pre-join rows or repeat the season slot selector and weekly-total panel.
 
-## 3. Turn Submit Payment into one continuous form
+## 3. Create one bank-style Pay flow
 
-Replace the separate Payment Method, Amount Breakdown and Proof of Payment cards with one form surface and simple section spacing.
+Use one continuous form with short sections rather than separate cards.
 
-1. **Payment method:** two compact EFT/Cash choices, not two large radio cards.
-2. **Amount:** quick amount choices where applicable, one amount field and one total.
-3. **Proof:** one compact upload area.
-4. **Action:** one bright yellow Submit Payment button.
+### Step 1: What are you paying for?
 
-Do not show the amount both in a large total row and again in the submit button. Keep the total in the summary and label the button simply “Submit payment”.
+Show four compact choices, using URL parameters only to preselect a choice:
 
-When a member has not joined or no contribution week is open, show one clear message with one action and hide the irrelevant subscription form. Loan repayment remains available where the existing rules allow it.
+- **Weekly subscription** — available when the member has joined the active season, a contribution week is open, contributions are not frozen and no blocking payment already exists for that week.
+- **Joining fee** — available when the member has a remaining joining-fee balance and the existing payment window rules allow it.
+- **Loan** — available when the member has an approved/disbursed loan with an outstanding balance. If several exist, the member chooses the loan from live records.
+- **Emergency** — available when an active emergency event has assigned the member an unpaid or partially paid due. If several exist, the member chooses the event.
 
-Change the not-joined action to return to Home, where season enrolment now lives. Preserve all amount calculations, upload rules, validation, submission locking and server-side payment gates.
+Only actionable categories are enabled. If a category is unavailable, show one short reason; do not render its irrelevant form. Other available payment categories remain usable.
 
-## 4. Keep the visual treatment quiet
+Each submission covers one category so its proof, verification and accounting remain unambiguous.
 
-- Retain the navy hero and yellow action tokens, with readable contrast in both themes.
-- Use fewer icons, badges, borders, labels and nested boxes.
-- Use plain language and short sentences.
-- Keep the five-item navigation with the raised yellow Pay action unchanged.
-- Prefer whitespace and typography over additional cards or decorative elements.
+### Step 2: Enter an amount
+
+Use one prominent bank-style rand input for every category. It starts with a smart suggestion but remains editable:
+
+- Weekly subscription: suggested slot-based week amount; existing partial, arrears and advance-payment rules remain supported.
+- Joining fee: suggested remaining balance; custom amount must not exceed the remaining balance.
+- Loan: preserve Interest Only, Part Payment and Full Payment choices; custom part payments use the selected loan’s live outstanding balance.
+- Emergency: suggested remaining event contribution; support a custom partial payment up to the remaining due, consistent with the existing emergency partial-payment rule.
+
+Show useful shortcuts such as “This week R300” or “Remaining R500” only when they add value. Display one total, including any cash/ATM fee once, and label the button simply “Submit payment” rather than repeating the amount.
+
+### Step 3: Method, proof and review
+
+- Two compact EFT/Cash choices rather than large radio cards.
+- One compact proof-upload area with the existing file rules.
+- One short review line identifying exactly what will be paid, such as “Emergency · Funeral for… · R200”.
+- One bright yellow Submit Payment action with the existing submission lock and duplicate protection.
+
+## 4. Keep every payment category financially separate
+
+A unified screen must not merge the fund’s pots.
+
+- Weekly subscriptions continue to post to savings only after verification.
+- Joining-fee amounts remain joining-fee records, not weekly savings.
+- Loan repayments retain their selected loan and principal/interest/penalty allocations.
+- Emergency submissions link to a specific emergency due and remain pending until an official verifies them. Verification updates the emergency payment history and remaining due atomically; submission alone has no financial effect.
+- Cash/ATM fees remain separate from every contribution category.
+
+Add a nullable emergency-due reference on the payment record so member-submitted emergency payments can be verified without ambiguity. Extend the existing server-side verification path rather than letting the browser update dues, wallets or fund balances.
+
+Route unified submissions through a protected server function that derives the member from `auth.uid()` and validates category availability, record ownership, current balances, amount limits, open weeks and duplicates. Existing URL loan amounts must no longer be trusted: URLs may carry identifiers, while current loan and emergency amounts come from the database.
+
+No historical payment is rewritten, and the closed 2026 season remains untouched.
 
 ## Technical details
 
-- Keep the corrected date-aware current-week query, South African deadline formatting and shared season/enrolment data hook.
-- Remove queries and imports that exist only for the Home recent-activity and duplicate season-summary sections.
-- Reuse the existing member-status presentation rules; this is a presentation simplification, not a financial-rule change.
-- No schema changes, payment mutations or real-member enrolments are needed.
+- Retain the corrected date-aware current-week query, South African deadline formatting and shared season/enrolment hook.
+- Remove Home queries and imports used only for the duplicate season summary and recent-activity sections.
+- Reuse the current payment and loan entry links, changing them to preselect the unified Pay category and record identifier.
+- Add only the emergency-due payment association needed for this workflow; no broad ledger redesign is required.
+- Preserve proof security, verification permissions, submission locking, idempotency and server-managed financial triggers.
+- Keep emergency activation and amount settings official-controlled; the member chooses only among their actual outstanding dues.
 
 ## Verification
 
-- At 390×844 and 672×928, Home contains one main card and no repeated season summary.
-- “2027 Season”, its start date, slots and weekly total appear only once per screen.
-- Wallet contains no second enrolment form or 40-row not-joined register.
-- Submit Payment presents one continuous form; blocked states do not repeat the same explanation.
-- Due, submitted, verified, arrears and pre-season states still select the correct action.
-- Two slots at R150 still produce R300; deadlines remain Wednesday 23:59 SAST.
-- Check light and dark themes, run the full tests and retain focused member-state regression coverage.
+Use isolated fixtures and mocked browser data, never real member financial mutations:
+
+1. Home has one main card and no repeated season summary at 390×844 and 672×928.
+2. Wallet has no second enrolment form or 40-row not-joined register.
+3. Each Pay category appears only when actionable, with a clear unavailable state otherwise.
+4. Custom amounts work for weekly, joining-fee, loan-part and emergency-partial payments; zero, negative, excessive and manipulated amounts are rejected.
+5. Multiple loans and emergency dues require an explicit selection and use live balances, not URL-supplied amounts.
+6. Duplicate weekly submissions remain blocked, and repeated clicks cannot create duplicate payments.
+7. Unverified submissions do not change savings, loans, emergency dues or fund balances; verification allocates each category once to the correct pot.
+8. Two slots at R150 still suggest R300, and deadlines remain Wednesday 23:59 SAST.
+9. Light and dark themes remain readable, the yellow Pay action stays prominent, and the full test suite passes.
 
 ## Delivery order
 
-1. Strip Home to one primary card and remove duplicate queries/content.
-2. Remove the full enrolment form from Wallet and link season actions to Home.
-3. Consolidate Submit Payment into one form with one blocked-state message.
-4. Verify both phone widths, both themes and all existing financial presentation tests.
+1. Strip Home and Wallet to their single, non-repeating purposes.
+2. Add and test the protected unified-payment validation and emergency-due association.
+3. Build the compact category-based Pay form and reconnect existing entry links.
+4. Verify all categories, custom amounts, access rules, phone layouts and both themes before publishing.
