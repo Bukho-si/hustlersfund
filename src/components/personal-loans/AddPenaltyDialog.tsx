@@ -94,6 +94,8 @@ export function AddPenaltyDialog({ loanId, onSuccess }: Props) {
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               placeholder="e.g. Missed 3 payment dates"
+              enterKeyHint="done"
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}
             />
           </div>
         </div>

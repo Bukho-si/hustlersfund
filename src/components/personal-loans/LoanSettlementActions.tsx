@@ -128,6 +128,8 @@ export function LoanSettlementActions({ loan, onSuccess }: Props) {
               value={writeOffReason}
               onChange={(e) => setWriteOffReason(e.target.value)}
               placeholder="e.g. No payments for 6 weeks"
+              enterKeyHint="done"
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
             />
           </div>
           <AlertDialogFooter>
