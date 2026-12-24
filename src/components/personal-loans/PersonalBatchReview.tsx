@@ -193,7 +193,7 @@ export function PersonalBatchReview({ loans, onApprove, onReject, processingId, 
         <DialogContent>
           <DialogHeader><DialogTitle>Rejection Reason</DialogTitle></DialogHeader>
           <div className="space-y-4 pt-2">
-            <Textarea placeholder="Reason for rejection..." value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={3} />
+            <Textarea placeholder="Reason for rejection..." value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={3} enterKeyHint="done" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }} />
             <Button variant="destructive" className="w-full" onClick={handleRejectConfirm} disabled={!rejectReason.trim()}>Confirm Rejection</Button>
           </div>
         </DialogContent>

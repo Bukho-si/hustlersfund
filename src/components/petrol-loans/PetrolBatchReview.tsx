@@ -265,6 +265,8 @@ export function PetrolBatchReview({ loans, onApprove, onReject, processingId, fu
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={3}
+              enterKeyHint="done"
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}
             />
             <Button
               variant="destructive"
