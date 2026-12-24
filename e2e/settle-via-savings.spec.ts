@@ -1,19 +1,18 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from '@playwright/test';
 
-test("Admin settles a defaulted loan via savings and sees it marked repaid", async ({ page }) => {
-  await page.goto("http://localhost:5173/auth", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("input[type='email']")).toBeVisible();
-  await page.locator("input[type='email']").fill("${ADMIN_EMAIL}");
-  await expect(page.locator("input[type='password']")).toBeVisible();
-  await page.locator("input[type='password']").fill("${ADMIN_PASSWORD}");
-  await expect(page.locator("button[type='submit']")).toBeVisible();
+// Requires (env): ADMIN_EMAIL, ADMIN_PASSWORD — a fund-admin account.
+// Requires (DB): migrations 0033/0034 applied, and a seeded test member with
+// savings + an approved personal loan to settle.
+test('Admin settles a defaulted loan via savings and sees it marked repaid', async ({ page }) => {
+  await page.goto('/auth');
+  await page.locator("input[type='email']").fill(process.env.ADMIN_EMAIL!);
+  await page.locator("input[type='password']").fill(process.env.ADMIN_PASSWORD!);
   await page.locator("button[type='submit']").click();
-  await page.goto("http://localhost:5173/admin/personal-loans", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("Settle")).toBeVisible();
-  await page.getByText("Settle").click();
-  await expect(page.getByText("Settle via Savings")).toBeVisible();
-  await page.getByText("Settle via Savings").click();
-  await expect(page.getByText("Settle")).toBeVisible();
-  await page.getByText("Settle").click();
-  await expect(page.locator("body")).toContainText("Settlement complete");
+
+  await page.goto('/admin/personal-loans');
+  await page.getByRole('tab', { name: 'Settle' }).click();
+  await page.getByRole('button', { name: 'Settle via Savings' }).click();
+  await page.getByRole('button', { name: 'Settle', exact: true }).click();
+
+  await expect(page.getByText('Settlement complete')).toBeVisible();
 });
