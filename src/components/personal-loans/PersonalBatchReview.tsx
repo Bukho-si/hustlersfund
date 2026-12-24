@@ -160,10 +160,10 @@ export function PersonalBatchReview({ loans, onApprove, onReject, processingId, 
                         </div>
                       ) : (
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-success hover:text-success hover:bg-success/10" onClick={() => setDecision(loan.id, 'approve')} disabled={exceedsLimit || exceedsFund} title={exceedsFund ? 'Insufficient fund balance' : exceedsLimit ? 'Exceeds limit' : ''}>
+                          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-success hover:text-success hover:bg-success/10" onClick={() => setDecision(loan.id, 'approve')} disabled={exceedsLimit || exceedsFund} title={exceedsFund ? 'Insufficient fund balance' : exceedsLimit ? 'Exceeds limit' : ''} aria-label="Approve">
                             <CheckCircle2 className="h-3 w-3" />
                           </Button>
-                          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => { setRejectDialogLoan(loan.id); setRejectReason(''); }}>
+                          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => { setRejectDialogLoan(loan.id); setRejectReason(''); }} aria-label="Reject">
                             <XCircle className="h-3 w-3" />
                           </Button>
                         </div>

@@ -212,6 +212,7 @@ export function PetrolBatchReview({ loans, onApprove, onReject, processingId, fu
                               onClick={() => setDecision(loan.id, 'approve')}
                               disabled={exceedsLimit || exceedsFund}
                               title={exceedsFund ? 'Insufficient fund balance' : exceedsLimit ? 'Exceeds limit' : ''}
+                              aria-label="Approve"
                             >
                               <CheckCircle2 className="h-3 w-3" />
                             </Button>
@@ -220,6 +221,7 @@ export function PetrolBatchReview({ loans, onApprove, onReject, processingId, fu
                               size="sm"
                               className="h-6 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
                               onClick={() => { setRejectDialogLoan(loan.id); setRejectReason(''); }}
+                              aria-label="Reject"
                             >
                               <XCircle className="h-3 w-3" />
                             </Button>

@@ -22,6 +22,7 @@ export function PageHeader({ title, subtitle, showBack = false, action }: PageHe
             size="icon"
             onClick={() => navigate(-1)}
             className="h-9 w-9 shrink-0 rounded-xl"
+            aria-label="Go back"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>

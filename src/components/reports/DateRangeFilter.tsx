@@ -78,7 +78,7 @@ export function DateRangeFilter({ from, to, onFromChange, onToChange }: DateRang
         </Popover>
 
         {hasFilter && (
-          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={clearFilter}>
+          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={clearFilter} aria-label="Clear filter">
             <X className="h-3 w-3" />
           </Button>
         )}
