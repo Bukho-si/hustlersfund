@@ -192,7 +192,7 @@ export default function Loans() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       {overdue && (
-                        <Badge variant="destructive" className="text-[10px] px-1.5 py-0 rounded-full">
+                        <Badge variant="destructive" className="text-[11px] px-1.5 py-0 rounded-full">
                           <AlertTriangle className="h-3 w-3 mr-0.5" />
                           Overdue
                         </Badge>

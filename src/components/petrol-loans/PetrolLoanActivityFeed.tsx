@@ -53,9 +53,9 @@ export function PetrolLoanActivityFeed({ activities }: Props) {
                     <span className="text-muted-foreground">{config.label.toLowerCase()}</span>
                   </p>
                   {activity.details && (
-                    <p className="text-[10px] text-muted-foreground truncate">{activity.details}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">{activity.details}</p>
                   )}
-                  <p className="text-[10px] text-muted-foreground">{formatDateTime(activity.created_at)}</p>
+                  <p className="text-[11px] text-muted-foreground">{formatDateTime(activity.created_at)}</p>
                 </div>
               </div>
             );

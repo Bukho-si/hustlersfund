@@ -189,7 +189,7 @@ export default function Activity() {
                       <div className="flex-1 min-w-0 pt-1">
                         <p className="text-sm font-medium truncate">{event.title}</p>
                         <p className="text-xs text-muted-foreground truncate mt-0.5">{event.description}</p>
-                        <p className="text-[10px] text-muted-foreground/60 mt-1">{formatDateTime(event.timestamp)}</p>
+                        <p className="text-[11px] text-muted-foreground/60 mt-1">{formatDateTime(event.timestamp)}</p>
                       </div>
                     </div>
                   );

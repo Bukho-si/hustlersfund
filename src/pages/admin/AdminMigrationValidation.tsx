@@ -256,25 +256,25 @@ export default function AdminMigrationValidation() {
           <div className="grid grid-cols-2 gap-3">
             <Card>
               <CardContent className="p-3">
-                <p className="text-[10px] text-muted-foreground">Ledger Records</p>
+                <p className="text-[11px] text-muted-foreground">Ledger Records</p>
                 <p className="text-lg font-bold">{stats.totalLedgerRecords}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-3">
-                <p className="text-[10px] text-muted-foreground">Wallet Transactions</p>
+                <p className="text-[11px] text-muted-foreground">Wallet Transactions</p>
                 <p className="text-lg font-bold">{stats.totalWalletTransactions}</p>
               </CardContent>
             </Card>
             <Card className={stats.mismatchedMembers === 0 ? 'ring-2 ring-success' : 'ring-2 ring-destructive'}>
               <CardContent className="p-3">
-                <p className="text-[10px] text-muted-foreground">Matching</p>
+                <p className="text-[11px] text-muted-foreground">Matching</p>
                 <p className="text-lg font-bold text-success">{stats.matchingMembers}/{stats.totalMembers}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-3">
-                <p className="text-[10px] text-muted-foreground">Mismatched</p>
+                <p className="text-[11px] text-muted-foreground">Mismatched</p>
                 <p className={`text-lg font-bold ${stats.mismatchedMembers > 0 ? 'text-destructive' : 'text-success'}`}>
                   {stats.mismatchedMembers}
                 </p>
@@ -295,7 +295,7 @@ export default function AdminMigrationValidation() {
             <CardContent className="p-3 pt-0">
               <div className="flex flex-wrap gap-2">
                 {Object.entries(auditCheck.types).map(([action, count]) => (
-                  <Badge key={action} variant="outline" className="text-[10px]">
+                  <Badge key={action} variant="outline" className="text-[11px]">
                     {action}: {count}
                   </Badge>
                 ))}
@@ -330,22 +330,22 @@ export default function AdminMigrationValidation() {
                     {validations.map((v) => (
                       <TableRow key={v.member_user_id} className={v.match ? '' : 'bg-destructive/5'}>
                         <TableCell className="text-xs font-medium">{v.member_name}</TableCell>
-                        <TableCell className="text-[10px]">
+                        <TableCell className="text-[11px]">
                           <span className="text-muted-foreground">L:</span>{formatCurrency(v.ledger_contributions)}
                           <ArrowRight className="h-2 w-2 inline mx-0.5" />
                           <span className="text-muted-foreground">W:</span>{formatCurrency(v.wallet_contributions)}
                         </TableCell>
-                        <TableCell className="text-[10px]">
+                        <TableCell className="text-[11px]">
                           <span className="text-muted-foreground">L:</span>{formatCurrency(v.ledger_petrol)}
                           <ArrowRight className="h-2 w-2 inline mx-0.5" />
                           <span className="text-muted-foreground">W:</span>{formatCurrency(v.wallet_petrol)}
                         </TableCell>
-                        <TableCell className="text-[10px]">
+                        <TableCell className="text-[11px]">
                           <span className="text-muted-foreground">L:</span>{formatCurrency(v.ledger_personal)}
                           <ArrowRight className="h-2 w-2 inline mx-0.5" />
                           <span className="text-muted-foreground">W:</span>{formatCurrency(v.wallet_personal)}
                         </TableCell>
-                        <TableCell className="text-[10px]">
+                        <TableCell className="text-[11px]">
                           <span className="text-muted-foreground">L:</span>{formatCurrency(v.ledger_emergency)}
                           <ArrowRight className="h-2 w-2 inline mx-0.5" />
                           <span className="text-muted-foreground">W:</span>{formatCurrency(v.wallet_emergency)}

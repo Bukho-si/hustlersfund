@@ -101,7 +101,7 @@ export function ContributionRegister() {
   return (
     <div>
       <Select value={seasonId} onValueChange={setSeasonId}>
-        <SelectTrigger className="w-full mb-3">
+        <SelectTrigger className="w-full mb-3" aria-label="Season">
           <SelectValue placeholder="Season" />
         </SelectTrigger>
         <SelectContent>

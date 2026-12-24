@@ -371,19 +371,19 @@ export default function EmergencyEventDetail({ eventId }: Props) {
       <div className="grid grid-cols-3 gap-2 mb-4">
         <Card>
           <CardContent className="p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Total</p>
+            <p className="text-[11px] text-muted-foreground">Total</p>
             <p className="text-xl font-bold">{dues.length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Paid</p>
+            <p className="text-[11px] text-muted-foreground">Paid</p>
             <p className="text-xl font-bold text-success">{membersPaid}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Partial</p>
+            <p className="text-[11px] text-muted-foreground">Partial</p>
             <p className="text-xl font-bold text-warning">{membersPartial}</p>
           </CardContent>
         </Card>
@@ -392,15 +392,15 @@ export default function EmergencyEventDetail({ eventId }: Props) {
       <div className="grid grid-cols-2 gap-3 mb-4">
         <Card>
           <CardContent className="p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">Unpaid</p>
+            <p className="text-[11px] text-muted-foreground">Unpaid</p>
             <p className="text-xl font-bold text-destructive">{membersUnpaid}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3 text-center">
-            <p className="text-[10px] text-muted-foreground">External</p>
+            <p className="text-[11px] text-muted-foreground">External</p>
             <p className="text-xl font-bold">{externalContribs.length}</p>
-            <p className="text-[10px] text-muted-foreground">{externalPaid} paid / {externalUnpaid} unpaid</p>
+            <p className="text-[11px] text-muted-foreground">{externalPaid} paid / {externalUnpaid} unpaid</p>
           </CardContent>
         </Card>
       </div>

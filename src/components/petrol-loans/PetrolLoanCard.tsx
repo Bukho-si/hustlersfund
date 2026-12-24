@@ -50,17 +50,17 @@ export function PetrolLoanCard({
             <Fuel className="h-4 w-4 text-warning shrink-0" />
             <div className="min-w-0">
               <p className="font-medium text-sm truncate">{loan.profile?.full_name || 'Unknown'}</p>
-              <p className="text-[10px] text-muted-foreground">{formatDate(loan.requested_at)}</p>
+              <p className="text-[11px] text-muted-foreground">{formatDate(loan.requested_at)}</p>
             </div>
           </div>
-          <StatusBadge status={loan.status} variant="loan" className="text-[10px]" />
+          <StatusBadge status={loan.status} variant="loan" className="text-[11px]" />
         </div>
 
         {/* Lock indicator */}
         {isLockedByOther && (
           <div className="flex items-center gap-1.5 mb-2 p-1.5 rounded bg-warning/10 border border-warning/20">
             <Lock className="h-3 w-3 text-warning" />
-            <span className="text-[10px] text-warning font-medium">
+            <span className="text-[11px] text-warning font-medium">
               Reviewed by {loan.locker_name}
             </span>
           </div>
@@ -106,14 +106,14 @@ export function PetrolLoanCard({
         {exceedsLimit && loan.status !== 'disbursed' && loan.status !== 'approved' && (
           <div className="flex items-center gap-1 p-1.5 rounded bg-destructive/10 border border-destructive/20 mb-2">
             <AlertTriangle className="h-3 w-3 text-destructive shrink-0" />
-            <span className="text-[10px] text-destructive">Exceeds eligible limit</span>
+            <span className="text-xs text-destructive">Exceeds eligible limit</span>
           </div>
         )}
 
         {/* Contribution status */}
         <div className="flex items-center gap-1 mb-2">
-          <span className="text-[10px] text-muted-foreground">Contributions:</span>
-          <span className={`text-[10px] font-medium ${
+          <span className="text-[11px] text-muted-foreground">Contributions:</span>
+          <span className={`text-[11px] font-medium ${
             loan.contribution_status === 'paid' ? 'text-success' : 'text-warning'
           }`}>
             {loan.contribution_status === 'paid' ? 'Up to date' : 'Pending'}
@@ -124,14 +124,14 @@ export function PetrolLoanCard({
         {loan.last_repayment_date && (
           <div className="flex items-center gap-1 mb-2">
             <Calendar className="h-3 w-3 text-muted-foreground" />
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               Last repayment: {formatDate(loan.last_repayment_date)}
             </span>
           </div>
         )}
 
         {loan.reason && (
-          <p className="text-[10px] text-muted-foreground mb-2 italic truncate" title={loan.reason}>
+          <p className="text-[11px] text-muted-foreground mb-2 italic truncate" title={loan.reason}>
             "{loan.reason}"
           </p>
         )}

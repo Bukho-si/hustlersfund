@@ -103,7 +103,7 @@ function MemberNavLink({ item, active }: { item: NavItem; active: boolean }) {
       <span className={cn('flex h-8 w-10 items-center justify-center rounded-xl', active && 'bg-accent/10')}>
         <Icon className="h-5 w-5" />
       </span>
-      <span className={cn('text-[10px] font-medium', active && 'font-bold')}>{item.label}</span>
+      <span className={cn('text-[11px] font-medium', active && 'font-bold')}>{item.label}</span>
     </Link>
   );
 }
@@ -127,7 +127,7 @@ function MemberNavigation() {
         <span className="-translate-y-4 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-background bg-accent text-accent-foreground shadow-gold transition-transform duration-200 group-hover:-translate-y-5 group-active:scale-95">
           <CreditCard className="h-6 w-6" />
         </span>
-        <span className="-translate-y-2 text-[10px] font-bold">Pay</span>
+        <span className="-translate-y-2 text-[11px] font-bold">Pay</span>
       </Link>
 
       <MemberNavLink item={memberPrimaryItems[2]} active={location.pathname.startsWith('/loans')} />
@@ -144,7 +144,7 @@ function MemberNavigation() {
             <span className={cn('flex h-8 w-10 items-center justify-center rounded-xl', moreActive && 'bg-accent/10')}>
               <Menu className="h-5 w-5" />
             </span>
-            <span className={cn('text-[10px] font-medium', moreActive && 'font-bold')}>More</span>
+            <span className={cn('text-[11px] font-medium', moreActive && 'font-bold')}>More</span>
           </button>
         </SheetTrigger>
         <SheetContent side="bottom" className="w-full max-w-[720px] mx-auto rounded-t-3xl border-border/60 p-5 pb-8">
@@ -207,7 +207,7 @@ export function MobileNav() {
                     <span className={cn('flex items-center justify-center w-8 h-8 rounded-xl', isActive && 'bg-accent/10')}>
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className={cn('text-[10px] font-medium whitespace-nowrap', isActive && 'font-semibold')}>{item.label}</span>
+                    <span className={cn('text-[11px] font-medium whitespace-nowrap', isActive && 'font-semibold')}>{item.label}</span>
                   </Link>
                 );
               })}

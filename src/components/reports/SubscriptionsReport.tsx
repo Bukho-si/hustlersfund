@@ -163,10 +163,10 @@ export function SubscriptionsReport() {
                   </p>
                   {(p.joiningFee > 0 || p.lateFine > 0 || p.emergencyAmount > 0) && (
                     <div className="flex flex-wrap gap-1 mt-1">
-                      {p.joiningFee > 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted">Join: {formatCurrency(p.joiningFee)}</span>}
-                      {p.lateFine > 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive">Fine: {formatCurrency(p.lateFine)}</span>}
-                      {p.emergencyAmount > 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning">Emergency: {formatCurrency(p.emergencyAmount)}</span>}
-                      {p.cashFee > 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted">Cash fee: {formatCurrency(p.cashFee)}</span>}
+                      {p.joiningFee > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted">Join: {formatCurrency(p.joiningFee)}</span>}
+                      {p.lateFine > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive">Fine: {formatCurrency(p.lateFine)}</span>}
+                      {p.emergencyAmount > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded bg-warning/10 text-warning">Emergency: {formatCurrency(p.emergencyAmount)}</span>}
+                      {p.cashFee > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted">Cash fee: {formatCurrency(p.cashFee)}</span>}
                     </div>
                   )}
                 </div>

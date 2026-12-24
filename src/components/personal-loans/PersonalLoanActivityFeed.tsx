@@ -41,8 +41,8 @@ export function PersonalLoanActivityFeed({ activities }: Props) {
                 <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${config.color}`} />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs"><span className="font-medium">{activity.actor_name}</span> <span className="text-muted-foreground">{config.label.toLowerCase()}</span></p>
-                  {activity.details && <p className="text-[10px] text-muted-foreground truncate">{activity.details}</p>}
-                  <p className="text-[10px] text-muted-foreground">{formatDateTime(activity.created_at)}</p>
+                  {activity.details && <p className="text-[11px] text-muted-foreground truncate">{activity.details}</p>}
+                  <p className="text-[11px] text-muted-foreground">{formatDateTime(activity.created_at)}</p>
                 </div>
               </div>
             );

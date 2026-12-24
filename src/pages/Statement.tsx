@@ -275,7 +275,7 @@ function SummaryTile({
     <Card>
       <CardContent className="p-4">
         <div className="text-xs text-muted-foreground">{label}</div>
-        {sublabel && <div className="text-[10px] text-muted-foreground/70 mt-0.5">{sublabel}</div>}
+        {sublabel && <div className="text-[11px] text-muted-foreground/70 mt-0.5">{sublabel}</div>}
         <div className={`text-xl font-bold mt-2 ${className || ''}`}>{value}</div>
       </CardContent>
     </Card>

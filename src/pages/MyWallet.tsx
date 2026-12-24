@@ -330,7 +330,7 @@ export default function MyWallet() {
                       <div>
                         <p className="text-xs font-medium">{getWalletTransactionLabel(txn.transaction_type)}</p>
                         {txn.description && (
-                          <p className="text-[10px] text-muted-foreground truncate max-w-[180px]">{txn.description}</p>
+                          <p className="text-[11px] text-muted-foreground truncate max-w-[180px]">{txn.description}</p>
                         )}
                       </div>
                     </div>
@@ -338,7 +338,7 @@ export default function MyWallet() {
                       <p className={`text-sm font-semibold ${isDebit ? 'text-destructive' : 'text-success'}`}>
                         {isDebit ? '-' : '+'}{formatCurrency(txn.amount)}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">{formatDateTime(txn.created_at)}</p>
+                      <p className="text-[11px] text-muted-foreground">{formatDateTime(txn.created_at)}</p>
                     </div>
                   </div>
                 );

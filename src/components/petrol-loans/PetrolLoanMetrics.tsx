@@ -61,7 +61,7 @@ export function PetrolLoanMetrics({ metrics, fundBalance }: Props) {
               <div className={`${i === 0 ? 'h-9 w-9' : 'h-7 w-7'} rounded-lg ${stat.bgColor} flex items-center justify-center`}>
                 <stat.icon className={`${i === 0 ? 'h-4 w-4' : 'h-3.5 w-3.5'} ${stat.color}`} />
               </div>
-              <p className={`${i === 0 ? 'text-xs' : 'text-[10px]'} text-muted-foreground leading-tight`}>{stat.label}</p>
+              <p className={`${i === 0 ? 'text-xs' : 'text-[11px]'} text-muted-foreground leading-tight`}>{stat.label}</p>
             </div>
             <p className={`${i === 0 ? 'text-xl' : 'text-base'} font-bold`}>{stat.value}</p>
           </CardContent>

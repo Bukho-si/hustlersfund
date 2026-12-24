@@ -151,11 +151,11 @@ export function PersonalBatchReview({ loans, onApprove, onReject, processingId, 
                     <TableCell className="text-xs">{formatCurrency(loan.personal_loan_limit)}</TableCell>
                     <TableCell className={`text-xs ${loan.existing_outstanding > 0 ? 'text-destructive font-medium' : ''}`}>{formatCurrency(loan.existing_outstanding)}</TableCell>
                     <TableCell className={`text-xs ${exceedsLimit ? 'text-destructive font-bold' : 'text-success font-medium'}`}>{formatCurrency(loan.eligible_amount)}</TableCell>
-                    <TableCell><Badge variant="outline" className={`text-[10px] ${getRiskColor(risk)}`}>{getRiskLabel(risk)}</Badge></TableCell>
+                    <TableCell><Badge variant="outline" className={`text-[11px] ${getRiskColor(risk)}`}>{getRiskLabel(risk)}</Badge></TableCell>
                     <TableCell className="text-right">
                       {decision ? (
                         <div className="flex items-center justify-end gap-1">
-                          <Badge variant="outline" className={`text-[10px] ${decision === 'approve' ? 'text-success' : 'text-destructive'}`}>{decision === 'approve' ? '✓ Approve' : '✗ Reject'}</Badge>
+                          <Badge variant="outline" className={`text-[11px] ${decision === 'approve' ? 'text-success' : 'text-destructive'}`}>{decision === 'approve' ? '✓ Approve' : '✗ Reject'}</Badge>
                           <Button variant="ghost" size="sm" className="h-5 w-5 p-0 text-muted-foreground" onClick={() => setDecision(loan.id, null)}>×</Button>
                         </div>
                       ) : (

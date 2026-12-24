@@ -58,7 +58,7 @@ export function PotMetricsCards() {
   return (
     <div className="space-y-6">
       <Select value={seasonId} onValueChange={setSeasonId}>
-        <SelectTrigger className="w-full sm:w-64">
+        <SelectTrigger className="w-full sm:w-64" aria-label="Season">
           <SelectValue placeholder="Season" />
         </SelectTrigger>
         <SelectContent>

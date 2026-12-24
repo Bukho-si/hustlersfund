@@ -86,14 +86,14 @@ export function PersonalLoanCard({
         {isAdmin && exceedsLimit && !['repaid', 'rejected'].includes(loan.status) && (
           <div className="flex items-center gap-1 p-1.5 rounded bg-destructive/10 border border-destructive/20">
             <AlertTriangle className="h-3 w-3 text-destructive shrink-0" />
-            <span className="text-[10px] text-destructive">Exceeds eligible limit</span>
+            <span className="text-xs text-destructive">Exceeds eligible limit</span>
           </div>
         )}
 
         {/* Purpose tag (admin only) */}
         {isAdmin && loan.reason && (
           <div>
-            <Badge variant="secondary" className="text-[10px] font-normal">
+            <Badge variant="secondary" className="text-[11px] font-normal">
               Purpose: {loan.reason}
             </Badge>
           </div>
@@ -155,14 +155,14 @@ export function PersonalLoanCard({
         {isOverdue && (
           <div className="flex items-center gap-1 p-1.5 rounded bg-destructive/10 border border-destructive/20">
             <AlertTriangle className="h-3 w-3 text-destructive shrink-0" />
-            <span className="text-[10px] text-destructive font-medium">Overdue</span>
+            <span className="text-[11px] text-destructive font-medium">Overdue</span>
           </div>
         )}
 
         {/* Rejection reason */}
         {loan.status === 'rejected' && loan.rejection_reason && (
           <div className="p-2 rounded bg-destructive/5 border border-destructive/10">
-            <p className="text-[10px] text-destructive"><span className="font-medium">Reason:</span> {loan.rejection_reason}</p>
+            <p className="text-[11px] text-destructive"><span className="font-medium">Reason:</span> {loan.rejection_reason}</p>
           </div>
         )}
 

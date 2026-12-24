@@ -226,7 +226,7 @@ export function LoansReport({ loanTypeFilter }: LoansReportProps = {}) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium truncate">{l.memberName}</p>
-                    <Badge variant="secondary" className="text-[10px] capitalize">{l.type}</Badge>
+                    <Badge variant="secondary" className="text-[11px] capitalize">{l.type}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {formatDate(l.requestedAt)}
@@ -235,7 +235,7 @@ export function LoansReport({ loanTypeFilter }: LoansReportProps = {}) {
                   </p>
                   {l.status === 'approved' && l.outstandingBalance > 0 && (
                     <div className="mt-1">
-                      <div className="flex items-center gap-2 text-[10px]">
+                      <div className="flex items-center gap-2 text-[11px]">
                         <span className="text-muted-foreground">Repaid: {formatCurrency(l.totalRepaid)}</span>
                         <span className="text-muted-foreground">/ {formatCurrency(l.totalRepayable)}</span>
                       </div>
@@ -251,7 +251,7 @@ export function LoansReport({ loanTypeFilter }: LoansReportProps = {}) {
                 <div className="text-right ml-2">
                   <p className="text-sm font-semibold">{formatCurrency(l.amount)}</p>
                   {l.status === 'approved' && l.outstandingBalance > 0 && (
-                    <p className="text-[10px] text-warning">Bal: {formatCurrency(l.outstandingBalance)}</p>
+                    <p className="text-[11px] text-warning">Bal: {formatCurrency(l.outstandingBalance)}</p>
                   )}
                   <StatusBadge status={l.status} variant="loan" />
                 </div>

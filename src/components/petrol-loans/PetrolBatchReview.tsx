@@ -189,14 +189,14 @@ export function PetrolBatchReview({ loans, onApprove, onReject, processingId, fu
                         {formatCurrency(loan.eligible_amount)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={`text-[10px] ${getRiskColor(risk)}`}>
+                        <Badge variant="outline" className={`text-[11px] ${getRiskColor(risk)}`}>
                           {getRiskLabel(risk)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         {decision ? (
                           <div className="flex items-center justify-end gap-1">
-                            <Badge variant="outline" className={`text-[10px] ${decision === 'approve' ? 'text-success' : 'text-destructive'}`}>
+                            <Badge variant="outline" className={`text-[11px] ${decision === 'approve' ? 'text-success' : 'text-destructive'}`}>
                               {decision === 'approve' ? '✓ Approve' : '✗ Reject'}
                             </Badge>
                             <Button variant="ghost" size="sm" className="h-5 w-5 p-0 text-muted-foreground" onClick={() => setDecision(loan.id, null)}>

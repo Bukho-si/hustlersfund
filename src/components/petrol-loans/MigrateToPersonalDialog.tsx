@@ -125,7 +125,7 @@ export function MigrateToPersonalDialog({
             />
           </div>
 
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             The petrol loan will be closed and marked as settled. This cannot be undone.
           </p>
 
