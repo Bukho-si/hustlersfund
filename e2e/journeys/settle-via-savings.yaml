@@ -1,0 +1,20 @@
+name: Admin settles a defaulted loan via savings and sees it marked repaid
+steps:
+  - goto: /auth
+  - fill:
+      selector: "input[type='email']"
+      value: "${ADMIN_EMAIL}"
+  - fill:
+      selector: "input[type='password']"
+      value: "${ADMIN_PASSWORD}"
+  - click:
+      selector: "button[type='submit']"
+  - goto: /admin/personal-loans
+  - click:
+      text: "Settle"
+  - click:
+      text: "Settle via Savings"
+  - click:
+      text: "Settle"
+  - expectText:
+      text: "Settlement complete"
