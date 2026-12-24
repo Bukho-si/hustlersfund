@@ -1,5 +1,8 @@
 # Year-end loan correction
 
+- [x] Confirm and fix verified part payments hiding joining-fee and emergency remainders; retain pending-payment and weekly duplicate safeguards.
+- [x] Review the non-enrolled loan finding against the current category-based submission path; old direct-insert evidence is obsolete. The separate pending 0033 deployment remains outside this finding's code fix.
+
 - [x] Apply the reviewed season schema with opt-in, Wednesday-deadline, closed-period and payment safeguards.
 - [x] Archive the existing records under a closed 2026 season and open 2027 on 1 February for 40 weeks; verify R0 current savings and unchanged loan debt.
 - [x] Finish the archive/season UI, verify member and official screens, and run tests.

@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   season: null as unknown,
   cycle: null as unknown,
   enrolment: null as unknown,
+  payments: [] as Record<string, unknown>[],
+  emergencies: [] as Record<string, unknown>[],
+  loans: [] as Record<string, unknown>[],
   rpc: vi.fn().mockResolvedValue({ data: [], error: null }),
 }));
 
@@ -31,6 +34,12 @@ vi.mock('@/integrations/supabase/client', () => ({
         select: () => query, eq: () => query, in: () => query,
         gt: () => query, gte: () => query, lte: () => query,
         order: () => query, limit: () => query,
+        then: (resolve: (value: unknown) => unknown) => Promise.resolve({
+          data: table === 'payments' ? mocks.payments
+            : table === 'emergency_dues' ? mocks.emergencies
+              : table === 'loans' ? mocks.loans : [],
+          error: null,
+        }).then(resolve),
         maybeSingle: () => {
           if (table === 'member_profiles') return mocks.profile;
           if (table === 'seasons') return Promise.resolve({ data: mocks.season, error: null });
@@ -77,6 +86,9 @@ beforeEach(() => {
   mocks.season = { id: 'season-2027', label: '2027 Season', start_date: '2027-02-01', end_date: '2027-11-14', weeks: 40, status: 'active' };
   mocks.cycle = { id: 'current-cycle', week_start_date: '2027-02-09', week_end_date: '2027-02-15', deadline: '2027-02-11T21:59:59Z', is_closed: false, season_id: 'season-2027' };
   mocks.enrolment = activeEnrolment(3);
+  mocks.payments = [];
+  mocks.emergencies = [];
+  mocks.loans = [];
   mocks.rpc.mockClear();
 });
 
@@ -145,5 +157,63 @@ describe('unified pay', () => {
       _category: 'weekly',
       _amount: 450,
     })));
+  });
+
+  it('offers the remaining joining fee after a verified part payment or added slots', async () => {
+    mocks.settings = { ...mocks.settings, joining_fee_amount: 100 };
+    mocks.payments = [{ joining_fee_amount: 100, status: 'verified' }];
+    render(paymentForm());
+    await act(async () => resolveProfile({ data: { membership_slots: 3, joining_fee_paid_total: 100 }, error: null }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Joining fee' }));
+    expect(screen.getByLabelText('Payment amount')).toHaveValue(200);
+  });
+
+  it('offers an emergency remainder after a verified part payment', async () => {
+    mocks.payments = [{ emergency_due_id: 'due-1', status: 'verified' }];
+    mocks.emergencies = [{ id: 'due-1', amount_due: 200, amount_paid: 100, event: { title: 'Funeral', status: 'active' } }];
+    render(paymentForm());
+    await loadProfile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Emergency' }));
+    expect(screen.getByLabelText('Payment amount')).toHaveValue(100);
+  });
+
+  it.each(['submitted', 'pending_verification'])('blocks joining-fee and matching emergency payments while %s', async (status) => {
+    mocks.payments = [{ joining_fee_amount: 100, status }, { emergency_due_id: 'due-1', status }];
+    mocks.emergencies = [{ id: 'due-1', amount_due: 200, amount_paid: 100, event: { title: 'Funeral', status: 'active' } }];
+    render(paymentForm());
+    await act(async () => resolveProfile({ data: { membership_slots: 3, joining_fee_paid_total: 100 }, error: null }));
+    await screen.findByRole('button', { name: 'Weekly subscription' });
+    expect(screen.queryByRole('button', { name: 'Joining fee' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Emergency' })).not.toBeInTheDocument();
+  });
+
+  it('keeps fully paid joining fees and emergencies unavailable', async () => {
+    mocks.emergencies = [{ id: 'due-1', amount_due: 200, amount_paid: 200, event: { title: 'Funeral', status: 'active' } }];
+    render(paymentForm());
+    await loadProfile();
+    await screen.findByRole('button', { name: 'Weekly subscription' });
+    expect(screen.queryByRole('button', { name: 'Joining fee' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Emergency' })).not.toBeInTheDocument();
+  });
+
+  it('still blocks a verified weekly payment in the current cycle', async () => {
+    mocks.payments = [{ cycle_id: 'current-cycle', base_amount: 450, status: 'verified' }];
+    render(paymentForm());
+    await loadProfile();
+    expect(await screen.findByText('No payments are currently available')).toBeVisible();
+  });
+
+  it('submits loan repayments without passing a contribution cycle or requiring enrolment', async () => {
+    mocks.enrolment = null;
+    mocks.loans = [{ id: 'loan-1', type: 'personal', outstanding_balance: 1000, interest_amount: 100 }];
+    const view = render(paymentForm());
+    await loadProfile();
+    await screen.findByRole('button', { name: 'Loan' });
+    fireEvent.change(view.container.querySelector('input[type="file"]')!, { target: { files: [new File(['proof'], 'proof.pdf', { type: 'application/pdf' })] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit payment' }));
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith('submit_member_payment', expect.objectContaining({ _category: 'loan', _loan_id: 'loan-1', _amount: 1000 })));
+    const args = mocks.rpc.mock.calls.find(([name]) => name === 'submit_member_payment')![1];
+    expect(args).not.toHaveProperty('cycle_id');
+    expect(args).not.toHaveProperty('_cycle_id');
   });
 });

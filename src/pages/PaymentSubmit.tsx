@@ -153,8 +153,10 @@ export default function PaymentSubmit() {
     && currentCycle.season_id === activeSeason.id && !settings.catch_up_freeze;
   const weeklyBlocked = existingPayments.some((payment) =>
     payment.cycle_id === currentCycle?.id && Number(payment.base_amount || 0) > 0);
-  const joiningBlocked = existingPayments.some((payment) => Number(payment.joining_fee_amount || 0) > 0);
-  const pendingEmergencyIds = new Set(existingPayments.map((payment) => payment.emergency_due_id).filter(Boolean));
+  const pendingPayments = existingPayments.filter((payment) =>
+    payment.status === 'submitted' || payment.status === 'pending_verification');
+  const joiningBlocked = pendingPayments.some((payment) => Number(payment.joining_fee_amount || 0) > 0);
+  const pendingEmergencyIds = new Set(pendingPayments.map((payment) => payment.emergency_due_id).filter(Boolean));
 
   const emergencyOptions = useMemo<EmergencyOption[]>(() => rawEmergencyDues
     .map((due: any) => ({
