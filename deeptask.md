@@ -281,3 +281,9 @@ Archive implementation safeguards:
 
 Checks: 107 tests passed; 16 isolated-database financial tests skipped. Signed-in browser checks passed for archive, annual record, member season card, opt-in payment gate, empty enrolments and close review. No real member was enrolled, no 2027 closure was confirmed, and no Rule A/B or payout action was run.
 
+
+## Database state note — 25 Dec 2026
+- `0035_restrict_season_visibility`: `seasons` is readable only by admin roles and members whose profile is not `pending` (was `USING (true)`).
+- Applying 0035 also ran the pending journal entries `0033` (loan/emergency `v_cycle_id` fix — reviewed, intended) and `0034` (settle-via-savings rewrite — reviewed as unsafe).
+- `0036_restore_settle_loan_from_savings` immediately restored the `0004` definition of `settle_loan_from_savings`. No settlement ran in between. Do not re-apply the 0034 logic: the offset must be applied once, with the waived balance finalised only after the `savings_offset` repayment row passes the active-loan check.
+- Any pending journal entry is applied with the next migration, so never push an unreviewed migration file to main.

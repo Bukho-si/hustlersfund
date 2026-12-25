@@ -246,6 +246,20 @@
       "when": 1798101010661,
       "tag": "0034_fix_settle_loan_status",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798199724241,
+      "tag": "0035_restrict_season_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798199756735,
+      "tag": "0036_restore_settle_loan_from_savings",
+      "breakpoints": true
     }
   ]
 }
