@@ -35,9 +35,9 @@ export default defineTool({
       savings_balance: Number(last?.savings_balance ?? 0),
       loan_balance: Number(last?.loan_balance ?? 0),
       entries: recent.map((r) => ({
-        date: r.entry_date,
-        type: r.entry_type,
-        description: r.description,
+        date: r.entry_date == null ? null : String(r.entry_date),
+        type: r.entry_type == null ? null : String(r.entry_type),
+        description: r.description == null ? null : String(r.description),
         amount: Number(r.amount ?? 0),
         savings_balance: Number(r.savings_balance ?? 0),
         loan_balance: Number(r.loan_balance ?? 0),

@@ -76,10 +76,12 @@ export function toolError(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
-export function jsonResult(payload: unknown) {
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json | undefined };
+
+export function jsonResult(payload: { [key: string]: Json | undefined }) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(payload, null, 2) }],
-    structuredContent: payload as Record<string, unknown>,
+    structuredContent: payload,
   };
 }
 

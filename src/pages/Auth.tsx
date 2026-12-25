@@ -78,7 +78,7 @@ export default function Auth() {
     }
     const validation = loginSchema.safeParse({ email: loginEmail, password: loginPassword });
     if (!validation.success) {
-      toast({ title: 'Validation Error', description: validation.error.errors[0].message, variant: 'destructive' });
+      toast({ title: 'Validation Error', description: validation.error.issues[0].message, variant: 'destructive' });
       return;
     }
     setIsLoading(true);
@@ -118,7 +118,7 @@ export default function Auth() {
       password: signupPassword, confirmPassword: signupConfirmPassword,
     });
     if (!validation.success) {
-      toast({ title: 'Validation Error', description: validation.error.errors[0].message, variant: 'destructive' });
+      toast({ title: 'Validation Error', description: validation.error.issues[0].message, variant: 'destructive' });
       return;
     }
     setIsLoading(true);

@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.3.1";
 
 // src/lib/mcp/tools/get-wallet-balances.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@3.3.1";
 
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.90.1";
@@ -113,8 +113,8 @@ var get_wallet_balances_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-account-statement.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
-import { z } from "npm:zod@^3.25.76";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.3.1";
+import { z } from "npm:zod@^4.6.6";
 var get_account_statement_default = defineTool2({
   name: "get_account_statement",
   title: "Get account statement",
@@ -140,9 +140,9 @@ var get_account_statement_default = defineTool2({
       savings_balance: Number(last?.savings_balance ?? 0),
       loan_balance: Number(last?.loan_balance ?? 0),
       entries: recent.map((r) => ({
-        date: r.entry_date,
-        type: r.entry_type,
-        description: r.description,
+        date: r.entry_date == null ? null : String(r.entry_date),
+        type: r.entry_type == null ? null : String(r.entry_type),
+        description: r.description == null ? null : String(r.description),
         amount: Number(r.amount ?? 0),
         savings_balance: Number(r.savings_balance ?? 0),
         loan_balance: Number(r.loan_balance ?? 0)
@@ -152,8 +152,8 @@ var get_account_statement_default = defineTool2({
 });
 
 // src/lib/mcp/tools/get-loan-history.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
-import { z as z2 } from "npm:zod@^3.25.76";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.3.1";
+import { z as z2 } from "npm:zod@^4.6.6";
 var get_loan_history_default = defineTool3({
   name: "get_loan_history",
   title: "Get loan history",
@@ -187,8 +187,8 @@ var get_loan_history_default = defineTool3({
 });
 
 // src/lib/mcp/tools/get-payment-history.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.24.0";
-import { z as z3 } from "npm:zod@^3.25.76";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.3.1";
+import { z as z3 } from "npm:zod@^4.6.6";
 var get_payment_history_default = defineTool4({
   name: "get_payment_history",
   title: "Get payment history",
@@ -221,7 +221,7 @@ var get_payment_history_default = defineTool4({
 });
 
 // src/lib/mcp/tools/get-current-cycle.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.3.1";
 var get_current_cycle_default = defineTool5({
   name: "get_current_cycle",
   title: "Get current contribution cycle",
@@ -266,5 +266,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.24.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.3.1/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
