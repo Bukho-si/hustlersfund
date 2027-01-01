@@ -1,7 +1,11 @@
 # Current priorities
 
 - [x] Review both admin makeover plans against the repository and save the combined way forward in `docs/ADMIN_UX_MAKEOVER_COMBINED_PLAN.md` for core-developer review.
-- [ ] Admin makeover implementation awaits agreement on the proposed foundation milestone and the role/parked-Claims decisions in the combined plan.
+- [x] Owner approved the officer console makeover on 1 Jan 2027; build brief saved in `docs/ADMIN_UX_MAKEOVER_BUILD_BRIEF.md`.
+- [ ] Milestone 1 (console frame + Today) — DeepSeek builds; Lovable reviews the push before Milestone 2 starts.
+- [ ] Milestone 2 (Payments + Members) — waits on Milestone 1 sign-off.
+- [ ] Milestone 3 (Loans + Season) — waits on Milestone 2 sign-off.
+- [ ] Milestone 4 (Books, Claims, Settings, cleanup) — waits on Milestone 3 sign-off.
 
 ## Earlier year-end and member work (historical checklist; use the combined plan for current priorities)
 

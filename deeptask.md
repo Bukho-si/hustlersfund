@@ -306,3 +306,9 @@ Checks: 107 tests passed; 16 isolated-database financial tests skipped. Signed-i
 - Recovery + carry-forward debt handling: `debt_action` / `recovery_status` on `loans`; RPCs `hand_loan_to_recovery`, `record_loan_recovery`, `carry_forward_loan`; buttons in `LoanSettlementActions`; an admin recovery/carried-debt register.
 - Admin "Flows explained" guide page.
 - Member profit-share glimpse under Savings (member-scoped, labelled projected vs collected).
+
+## Officer console makeover — approved 1 Jan 2027
+- Build brief: `docs/ADMIN_UX_MAKEOVER_BUILD_BRIEF.md` (supersedes the "proposed" status of `docs/ADMIN_UX_MAKEOVER_COMBINED_PLAN.md`).
+- DeepSeek builds one milestone per push, starting with Milestone 1 (console frame + Today). Screens only: a push containing any migration file or a change to money-handling code is rejected.
+- Each push comes with the commit range, test and typecheck result, phone/computer light/dark screenshots and a note of anything skipped. Lovable reviews before the next milestone starts.
+- Recovery/carry-forward, settlement fix and statement import stay separate from the makeover.
