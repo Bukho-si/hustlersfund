@@ -28,7 +28,9 @@ export type AdminModule =
   | 'bank_reconciliation'
   | 'profit_preview'
   | 'exit_settlements'
-  | 'seasons';
+  | 'seasons'
+  | 'loss_of_member'
+  | 'loss_of_beneficiary';
 
 // Which modules each role can access
 const ROLE_MODULES: Record<string, AdminModule[]> = {
@@ -39,7 +41,7 @@ const ROLE_MODULES: Record<string, AdminModule[]> = {
     'accident_events', 'accident_payments', 'accident_reports',
     'funeral_events', 'funeral_payments', 'funeral_reports',
     'petrol_loan_reports', 'personal_loan_reports',
-    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements', 'seasons',
+    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements', 'seasons', 'loss_of_member', 'loss_of_beneficiary',
   ],
   // Legacy admin role treated as super_admin
   admin: [
@@ -49,7 +51,7 @@ const ROLE_MODULES: Record<string, AdminModule[]> = {
     'accident_events', 'accident_payments', 'accident_reports',
     'funeral_events', 'funeral_payments', 'funeral_reports',
     'petrol_loan_reports', 'personal_loan_reports',
-    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements', 'seasons',
+    'reports', 'roles', 'settings', 'contribution_settings', 'ledger', 'bank_reconciliation', 'profit_preview', 'exit_settlements', 'seasons', 'loss_of_member', 'loss_of_beneficiary',
   ],
   // Legacy emergency_admin gets both accident and funeral
   emergency_admin: [
@@ -111,6 +113,14 @@ export const ROUTE_MODULE_MAP: Record<string, AdminModule> = {
   '/admin/profit-preview': 'profit_preview',
   '/admin/exit-settlements': 'exit_settlements',
   '/admin/seasons': 'seasons',
+  '/admin/loan-management': 'personal_loans',
+  '/admin/migration-validation': 'settings',
+  '/admin/loss-of-member-events': 'loss_of_member',
+  '/admin/loss-of-member-payments': 'loss_of_member',
+  '/admin/loss-of-member-reports': 'loss_of_member',
+  '/admin/loss-of-beneficiary-events': 'loss_of_beneficiary',
+  '/admin/loss-of-beneficiary-payments': 'loss_of_beneficiary',
+  '/admin/loss-of-beneficiary-reports': 'loss_of_beneficiary',
 };
 
 export function getAllowedModules(roles: AppRole[]): Set<AdminModule> {

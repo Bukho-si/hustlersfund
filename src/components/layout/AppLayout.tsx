@@ -3,10 +3,11 @@ import { MobileNav } from './MobileNav';
 import { AppBrandWidget } from './AppBrandWidget';
 import { ThemeToggle } from './ThemeToggle';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { AdminShell } from '@/components/admin-shell/AdminShell';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2, ShieldX } from 'lucide-react';
-import { ROUTE_MODULE_MAP } from '@/lib/roles';
+import { matchAdminRoute } from '@/lib/adminNavigation';
 import { Card, CardContent } from '@/components/ui/card';
 
 interface AppLayoutProps {
@@ -15,8 +16,22 @@ interface AppLayoutProps {
   requireAdmin?: boolean;
 }
 
+function AccessDenied() {
+  return (
+    <Card>
+      <CardContent className="p-8 text-center">
+        <ShieldX className="h-12 w-12 text-destructive mx-auto mb-4" />
+        <h2 className="text-lg font-bold mb-2">Access Denied</h2>
+        <p className="text-sm text-muted-foreground">
+          You don't have permission to access this module. Contact a Super Admin to request access.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function AppLayout({ children, requireAuth = true, requireAdmin = false }: AppLayoutProps) {
-  const { user, isLoading, isAdmin, canAccessRoute } = useAuth();
+  const { user, isLoading, isAdmin, canAccessModule } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -40,36 +55,10 @@ export function AppLayout({ children, requireAuth = true, requireAdmin = false }
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Check module-level access for admin routes
   if (requireAdmin && isAdmin) {
-    const module = ROUTE_MODULE_MAP[location.pathname];
-    if (module && !canAccessRoute(location.pathname)) {
-      return (
-        <div className="min-h-screen bg-background pb-24">
-          <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-xl border-b border-border/50">
-            <div className="w-full max-w-[720px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
-              <AppBrandWidget />
-              <div className="flex items-center gap-1.5">
-                <ThemeToggle />
-                {user && <NotificationBell />}
-              </div>
-            </div>
-          </header>
-          <main className="w-full max-w-[720px] mx-auto px-4 py-6">
-            <Card>
-              <CardContent className="p-8 text-center">
-                <ShieldX className="h-12 w-12 text-destructive mx-auto mb-4" />
-                <h2 className="text-lg font-bold mb-2">Access Denied</h2>
-                <p className="text-sm text-muted-foreground">
-                  You don't have permission to access this module. Contact a Super Admin to request access.
-                </p>
-              </CardContent>
-            </Card>
-          </main>
-          {user && <MobileNav />}
-        </div>
-      );
-    }
+    const module = matchAdminRoute(location.pathname);
+    const denied = module !== undefined && !canAccessModule(module);
+    return <AdminShell>{denied ? <AccessDenied /> : children}</AdminShell>;
   }
 
   return (
