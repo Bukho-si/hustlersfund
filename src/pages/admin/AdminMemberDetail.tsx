@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useMemberSeason } from '@/hooks/useMemberSeason';
+import { AppLayout } from '@/components/layout/AppLayout';
 import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
@@ -90,19 +91,19 @@ export default function AdminMemberDetail() {
 
   if (profileLoading) {
     return (
-      <div>
+      <AppLayout requireAdmin>
         <AdminPageHeader title="Member" subtitle="Loading…" />
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
-      </div>
+      </AppLayout>
     );
   }
 
   if (!profile) {
     return (
-      <div>
+      <AppLayout requireAdmin>
         <AdminPageHeader title="Member not found" />
         <Link to="/admin/members"><Button variant="outline" size="sm"><ArrowLeft className="h-4 w-4 mr-1" /> Back to members</Button></Link>
-      </div>
+      </AppLayout>
     );
   }
 
@@ -119,7 +120,7 @@ export default function AdminMemberDetail() {
   };
 
   return (
-    <div>
+    <AppLayout requireAdmin>
       <div className="flex items-center gap-2 mb-4">
         <Link to="/admin/members" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
           <ArrowLeft className="h-4 w-4" /> Members
@@ -198,7 +199,7 @@ export default function AdminMemberDetail() {
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </AppLayout>
   );
 }
 

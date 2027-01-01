@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  LayoutDashboard, FileCheck, Users, Fuel, HandCoins, AlertTriangle,
+  LayoutDashboard, FileCheck, Users, HandCoins, AlertTriangle,
   CalendarDays, Percent, BookOpen, Banknote, BarChart3, Settings,
-  DollarSign, ShieldCheck, Database, Car, Heart,
+  DollarSign, ShieldCheck, Database, Car, Heart, Fuel,
 } from 'lucide-react';
 import { AppRole, AdminModule, getAllowedModules, ROUTE_MODULE_MAP } from './roles';
 
@@ -11,47 +11,42 @@ export interface AdminNavItem {
   label: string;
   icon: LucideIcon;
   module: AdminModule;
-  /** Key into useAdminQueues for the badge count, when applicable. */
-  badgeKey?: 'payments' | 'petrolLoans' | 'personalLoans' | 'pendingMembers';
 }
 
 export interface AdminNavGroup {
   id: string;
   label: string;
+  icon: LucideIcon;
+  /** Primary landing page for the group (role-aware where needed). */
+  href: string;
+  /** Queue badge key into useAdminQueues. */
+  badgeKey?: 'payments' | 'pendingMembers' | 'pendingLoans' | 'pendingTransfers';
+  /** Sub-pages shown in the "More" sheet / future collapsible. */
   items: AdminNavItem[];
 }
 
 const ALL_GROUPS: AdminNavGroup[] = [
   {
-    id: 'today',
-    label: 'Today',
+    id: 'today', label: 'Today', icon: LayoutDashboard, href: '/admin/today',
     items: [{ href: '/admin/today', label: 'Today', icon: LayoutDashboard, module: 'dashboard' }],
   },
   {
-    id: 'payments',
-    label: 'Payments',
+    id: 'payments', label: 'Payments', icon: FileCheck, href: '/admin/payments', badgeKey: 'payments',
+    items: [{ href: '/admin/payments', label: 'Verify payments', icon: FileCheck, module: 'verify' }],
+  },
+  {
+    id: 'members', label: 'Members', icon: Users, href: '/admin/members', badgeKey: 'pendingMembers',
+    items: [{ href: '/admin/members', label: 'Members', icon: Users, module: 'members' }],
+  },
+  {
+    id: 'loans', label: 'Loans', icon: HandCoins, href: '/admin/loans', badgeKey: 'pendingLoans',
     items: [
-      { href: '/admin/payments', label: 'Verify payments', icon: FileCheck, module: 'verify', badgeKey: 'payments' },
+      { href: '/admin/petrol-loans', label: 'Petrol loans', icon: Fuel, module: 'petrol_loans' },
+      { href: '/admin/personal-loans', label: 'Personal loans', icon: HandCoins, module: 'personal_loans' },
     ],
   },
   {
-    id: 'members',
-    label: 'Members',
-    items: [
-      { href: '/admin/members', label: 'Members', icon: Users, module: 'members', badgeKey: 'pendingMembers' },
-    ],
-  },
-  {
-    id: 'loans',
-    label: 'Loans',
-    items: [
-      { href: '/admin/petrol-loans', label: 'Petrol loans', icon: Fuel, module: 'petrol_loans', badgeKey: 'petrolLoans' },
-      { href: '/admin/personal-loans', label: 'Personal loans', icon: HandCoins, module: 'personal_loans', badgeKey: 'personalLoans' },
-    ],
-  },
-  {
-    id: 'claims',
-    label: 'Claims',
+    id: 'claims', label: 'Claims', icon: AlertTriangle, href: '/admin/events',
     items: [
       { href: '/admin/events', label: 'Emergency', icon: AlertTriangle, module: 'emergency_events' },
       { href: '/admin/accident-events', label: 'Accidents', icon: Car, module: 'accident_events' },
@@ -61,8 +56,7 @@ const ALL_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    id: 'season',
-    label: 'Season',
+    id: 'season', label: 'Season', icon: CalendarDays, href: '/admin/seasons',
     items: [
       { href: '/admin/cycles', label: 'Weekly cycles', icon: CalendarDays, module: 'cycles' },
       { href: '/admin/seasons', label: 'Seasons', icon: CalendarDays, module: 'seasons' },
@@ -70,8 +64,7 @@ const ALL_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    id: 'books',
-    label: 'Books',
+    id: 'books', label: 'Books', icon: BookOpen, href: '/admin/ledger',
     items: [
       { href: '/admin/ledger', label: 'Ledger', icon: BookOpen, module: 'ledger' },
       { href: '/admin/bank-reconciliation', label: 'Bank reconciliation', icon: Banknote, module: 'bank_reconciliation' },
@@ -79,8 +72,7 @@ const ALL_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    id: 'settings',
-    label: 'Settings',
+    id: 'settings', label: 'Settings', icon: Settings, href: '/admin/settings',
     items: [
       { href: '/admin/settings', label: 'Fund settings', icon: Settings, module: 'settings' },
       { href: '/admin/contribution-settings', label: 'Contribution amounts', icon: DollarSign, module: 'contribution_settings' },
@@ -90,11 +82,26 @@ const ALL_GROUPS: AdminNavGroup[] = [
   },
 ];
 
+/** Role-aware loan landing page. */
+export function getLoanHref(roles: AppRole[]): string {
+  const modules = getAllowedModules(roles);
+  const petrol = modules.has('petrol_loans');
+  const personal = modules.has('personal_loans');
+  if (petrol && personal) return '/admin/loans';
+  if (petrol) return '/admin/petrol-loans';
+  if (personal) return '/admin/personal-loans';
+  return '/admin/loans';
+}
+
 /** Groups and items the given roles may see (union across roles). */
 export function getAdminNav(roles: AppRole[]): AdminNavGroup[] {
   const modules = getAllowedModules(roles);
   return ALL_GROUPS
-    .map((group) => ({ ...group, items: group.items.filter((item) => modules.has(item.module)) }))
+    .map((group) => ({
+      ...group,
+      href: group.id === 'loans' ? getLoanHref(roles) : group.href,
+      items: group.items.filter((item) => modules.has(item.module)),
+    }))
     .filter((group) => group.items.length > 0);
 }
 
@@ -115,13 +122,13 @@ export function matchAdminRoute(pathname: string): AdminModule | undefined {
 
 const PRIMARY_ORDER: string[] = ['today', 'payments', 'members', 'loans', 'claims', 'season', 'books', 'settings'];
 
-/** The four primary destinations for the phone bottom bar (rest goes under More). */
-export function getAdminPrimaryItems(roles: AppRole[]): AdminNavItem[] {
+/** The four primary groups for the phone bottom bar (rest goes under More). */
+export function getAdminPrimaryGroups(roles: AppRole[]): AdminNavGroup[] {
   const groups = getAdminNav(roles);
-  const ordered: AdminNavItem[] = [];
+  const ordered: AdminNavGroup[] = [];
   for (const id of PRIMARY_ORDER) {
     const group = groups.find((g) => g.id === id);
-    if (group) ordered.push(...group.items);
+    if (group) ordered.push(group);
   }
   return ordered.slice(0, 4);
 }

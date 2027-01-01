@@ -8,6 +8,7 @@ export interface AdminQueues {
   personalApplications: number;
   pendingLoanApplications: number;
   pendingMembers: number;
+  pendingTransfers: number;
   isLoading: boolean;
 }
 
@@ -58,6 +59,12 @@ export function useAdminQueues(): AdminQueues {
           .select('id', { count: 'exact', head: true })
           .eq('status', 'pending');
         counts.pendingMembers = count ?? 0;
+
+        const { count: transferCount } = await supabase
+          .from('slot_transfers')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'pending');
+        counts.pendingTransfers = transferCount ?? 0;
       }
 
       counts.pendingLoanApplications = (counts.petrolApplications ?? 0) + (counts.personalApplications ?? 0);
@@ -71,6 +78,7 @@ export function useAdminQueues(): AdminQueues {
     personalApplications: data?.personalApplications ?? 0,
     pendingLoanApplications: data?.pendingLoanApplications ?? 0,
     pendingMembers: data?.pendingMembers ?? 0,
+    pendingTransfers: data?.pendingTransfers ?? 0,
     isLoading,
   };
 }

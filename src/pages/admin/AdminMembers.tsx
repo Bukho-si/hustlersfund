@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { csvRow } from '@/lib/csv';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -1078,7 +1079,7 @@ export default function AdminMembers() {
                     />
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold">{member.full_name}</p>
+                        <Link to={`/admin/members/${member.user_id}`} className="font-semibold hover:underline">{member.full_name}</Link>
                         {member.isAdmin && (
                           <Badge variant="secondary" className="text-xs bg-accent/20 text-accent border-0">
                             <ShieldCheck className="h-3 w-3 mr-1" />

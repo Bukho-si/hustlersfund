@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { getAdminNav, getAdminPrimaryItems } from '@/lib/adminNavigation';
+import { getAdminNav, getAdminPrimaryGroups } from '@/lib/adminNavigation';
 import { useAdminQueues } from '@/hooks/useAdminQueues';
 import {
   Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger,
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 export function AdminBottomNav() {
   const { userRoles } = useAuth();
   const location = useLocation();
-  const primary = getAdminPrimaryItems(userRoles);
+  const primary = getAdminPrimaryGroups(userRoles);
   const groups = getAdminNav(userRoles);
   const queues = useAdminQueues();
 
@@ -19,9 +19,9 @@ export function AdminBottomNav() {
     if (!key) return null;
     const map: Record<string, number | undefined> = {
       payments: queues.paymentsToVerify,
-      petrolLoans: queues.petrolApplications,
-      personalLoans: queues.personalApplications,
       pendingMembers: queues.pendingMembers,
+      pendingLoans: queues.pendingLoanApplications,
+      pendingTransfers: queues.pendingTransfers,
     };
     const value = map[key];
     return value && value > 0 ? value : null;
@@ -31,14 +31,14 @@ export function AdminBottomNav() {
     <nav aria-label="Officer navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-50 safe-area-bottom">
       <div className="bg-card/95 backdrop-blur-xl border-t border-border/50">
         <div className="grid h-[68px]" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, 1fr)` }}>
-          {primary.map((item) => {
-            const Icon = item.icon;
-            const active = location.pathname === item.href;
-            const badge = badgeFor(item.badgeKey);
+          {primary.map((group) => {
+            const Icon = group.icon;
+            const active = location.pathname === group.href;
+            const badge = badgeFor(group.badgeKey);
             return (
               <Link
-                key={item.href}
-                to={item.href}
+                key={group.id}
+                to={group.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative flex flex-col items-center justify-center gap-1 rounded-xl transition-colors',
@@ -49,7 +49,7 @@ export function AdminBottomNav() {
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className={cn('text-[11px] font-medium truncate max-w-[4rem]', active && 'font-bold')}>
-                  {item.label}
+                  {group.label}
                 </span>
                 {badge !== null && (
                   <span className="absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-accent text-accent-foreground text-[10px] font-bold flex items-center justify-center">

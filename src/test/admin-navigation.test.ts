@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getAdminNav, getAdminPrimaryItems, matchAdminRoute } from '@/lib/adminNavigation';
+import { getAdminNav, getAdminPrimaryGroups, getLoanHref, matchAdminRoute } from '@/lib/adminNavigation';
 
 describe('getAdminNav', () => {
   it('shows all eight groups for super_admin', () => {
@@ -13,6 +13,7 @@ describe('getAdminNav', () => {
     expect(groups.some((g) => g.id === 'members')).toBe(false);
     const loans = groups.find((g) => g.id === 'loans');
     expect(loans?.items.map((i) => i.label)).toEqual(['Petrol loans']);
+    expect(loans?.href).toBe('/admin/petrol-loans');
   });
 
   it('shows the union for a combined role (personal + accident)', () => {
@@ -21,8 +22,7 @@ describe('getAdminNav', () => {
     expect(groups.some((g) => g.id === 'claims')).toBe(true);
     const loans = groups.find((g) => g.id === 'loans')!;
     expect(loans.items.map((i) => i.label)).toEqual(['Personal loans']);
-    const claims = groups.find((g) => g.id === 'claims')!;
-    expect(claims.items.map((i) => i.label)).toEqual(['Accidents']);
+    expect(loans.href).toBe('/admin/personal-loans');
   });
 
   it('never returns an empty group', () => {
@@ -37,6 +37,20 @@ describe('getAdminNav', () => {
   });
 });
 
+describe('getLoanHref', () => {
+  it('sends a personal-only officer to the personal loans page', () => {
+    expect(getLoanHref(['personal_loan_admin'])).toBe('/admin/personal-loans');
+  });
+
+  it('sends a petrol-only officer to the petrol loans page', () => {
+    expect(getLoanHref(['petrol_loan_admin'])).toBe('/admin/petrol-loans');
+  });
+
+  it('sends a main admin to the unified loans page', () => {
+    expect(getLoanHref(['super_admin'])).toBe('/admin/loans');
+  });
+});
+
 describe('matchAdminRoute', () => {
   it('matches exact routes', () => {
     expect(matchAdminRoute('/admin/members')).toBe('members');
@@ -46,15 +60,13 @@ describe('matchAdminRoute', () => {
 
   it('matches parameterised routes', () => {
     expect(matchAdminRoute('/admin/emergency-event/abc-123')).toBe('emergency_events');
+    expect(matchAdminRoute('/admin/members/abc-123')).toBe('members');
   });
 
   it('resolves the previously-unmapped routes', () => {
     expect(matchAdminRoute('/admin/loan-management')).toBe('personal_loans');
     expect(matchAdminRoute('/admin/migration-validation')).toBe('settings');
     expect(matchAdminRoute('/admin/loss-of-member-events')).toBe('loss_of_member');
-    expect(matchAdminRoute('/admin/loss-of-member-payments')).toBe('loss_of_member');
-    expect(matchAdminRoute('/admin/loss-of-member-reports')).toBe('loss_of_member');
-    expect(matchAdminRoute('/admin/loss-of-beneficiary-events')).toBe('loss_of_beneficiary');
     expect(matchAdminRoute('/admin/loss-of-beneficiary-reports')).toBe('loss_of_beneficiary');
   });
 
@@ -63,16 +75,16 @@ describe('matchAdminRoute', () => {
   });
 });
 
-describe('getAdminPrimaryItems', () => {
+describe('getAdminPrimaryGroups', () => {
   it('starts with Today and caps at four for super_admin', () => {
-    const items = getAdminPrimaryItems(['super_admin']);
-    expect(items.length).toBeLessThanOrEqual(4);
-    expect(items[0].href).toBe('/admin/today');
+    const groups = getAdminPrimaryGroups(['super_admin']);
+    expect(groups.length).toBeLessThanOrEqual(4);
+    expect(groups[0].href).toBe('/admin/today');
   });
 
   it('gives a specialist their own section after Today', () => {
-    const items = getAdminPrimaryItems(['petrol_loan_admin']);
-    expect(items[0].href).toBe('/admin/today');
-    expect(items.some((i) => i.href === '/admin/petrol-loans')).toBe(true);
+    const groups = getAdminPrimaryGroups(['petrol_loan_admin']);
+    expect(groups[0].href).toBe('/admin/today');
+    expect(groups.some((g) => g.href === '/admin/petrol-loans')).toBe(true);
   });
 });

@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency, formatDate } from '@/lib/constants';
+import { AppLayout } from '@/components/layout/AppLayout';
 import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
@@ -150,7 +151,7 @@ export default function AdminPayments() {
   );
 
   return (
-    <div>
+    <AppLayout requireAdmin>
       <AdminPageHeader title="Payments" subtitle="Verify member payments" />
 
       <Tabs defaultValue="to-verify">
@@ -283,7 +284,7 @@ export default function AdminPayments() {
         paymentId={historyPayment?.id ?? null}
         memberName={historyPayment?.profile?.full_name}
       />
-    </div>
+    </AppLayout>
   );
 }
 
