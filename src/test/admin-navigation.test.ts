@@ -35,6 +35,14 @@ describe('getAdminNav', () => {
   it('returns no groups for a plain member', () => {
     expect(getAdminNav(['member'])).toEqual([]);
   });
+
+  it('scopes Claims to the officer\'s own claim type', () => {
+    expect(getAdminNav(['funeral_admin']).find((g) => g.id === 'claims')?.items.map((i) => i.label)).toEqual(['Funerals']);
+    expect(getAdminNav(['accident_admin']).find((g) => g.id === 'claims')?.items.map((i) => i.label)).toEqual(['Accidents']);
+    // loss-of-member / loss-of-beneficiary are main-officer only
+    expect(getAdminNav(['personal_loan_admin']).find((g) => g.id === 'claims')).toBeUndefined();
+    expect(getAdminNav(['super_admin']).find((g) => g.id === 'claims')?.items.map((i) => i.label)).toEqual(['Emergency', 'Accidents', 'Funerals', 'Loss of member', 'Loss of beneficiary']);
+  });
 });
 
 describe('getLoanHref', () => {

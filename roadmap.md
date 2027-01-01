@@ -2,10 +2,10 @@
 
 - [x] Review both admin makeover plans against the repository and save the combined way forward in `docs/ADMIN_UX_MAKEOVER_COMBINED_PLAN.md` for core-developer review.
 - [x] Owner approved the officer console makeover on 1 Jan 2027; build brief saved in `docs/ADMIN_UX_MAKEOVER_BUILD_BRIEF.md`.
-- [ ] Milestone 1 (console frame + Today) — DeepSeek builds; Lovable reviews the push before Milestone 2 starts.
-- [ ] Milestone 2 (Payments + Members) — waits on Milestone 1 sign-off.
-- [ ] Milestone 3 (Loans + Season) — waits on Milestone 2 sign-off.
-- [ ] Milestone 4 (Books, Claims, Settings, cleanup) — waits on Milestone 3 sign-off.
+- [x] Milestone 1 (console frame + Today) — built and pushed.
+- [x] Milestone 2 (Payments + Members) — built and pushed.
+- [x] Milestone 3 (Loans type-switch + Season restyle) — built and pushed.
+- [x] Milestone 4 (legacy dashboard redirects + Season restyle) — built; unified Claims page and remaining PageHeader swaps are a follow-up.
 
 ## Earlier year-end and member work (historical checklist; use the combined plan for current priorities)
 

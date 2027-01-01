@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -55,7 +55,7 @@ export default function AdminProfitPreview() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Profit Share Preview" subtitle="Collected vs outstanding, projected year-end pool (preview only — nothing is paid)" showBack />
+      <AdminPageHeader title="Profit Share Preview" subtitle="Collected vs outstanding, projected year-end pool (preview only — nothing is paid)" />
 
       <div className="mb-4">
         <Select value={seasonId} onValueChange={setSeasonId}>

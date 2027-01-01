@@ -1,6 +1,6 @@
  import { useState } from 'react';
  import { AppLayout } from '@/components/layout/AppLayout';
- import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
  import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
  import { Button } from '@/components/ui/button';
  import { Badge } from '@/components/ui/badge';
@@ -125,10 +125,10 @@
  
    return (
      <AppLayout requireAdmin>
-       <PageHeader
-         title="Contribution Cycles"
-         subtitle="Manage weekly payment cycles"
-           action={
+        <AdminPageHeader
+          title="Contribution Cycles"
+          subtitle="Manage weekly payment cycles"
+            actions={
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" onClick={() => setRegisterOpen(true)}>
                 <ClipboardList className="h-4 w-4 mr-1" />

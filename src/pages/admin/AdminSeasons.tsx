@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -165,10 +165,10 @@ export default function AdminSeasons() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader
+      <AdminPageHeader
         title="Seasons"
         subtitle="Define the contribution season and preserve the annual record"
-        action={
+        actions={
           <Button
             size="sm"
             onClick={() => setOpenDialog(true)}

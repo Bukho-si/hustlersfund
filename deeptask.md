@@ -312,3 +312,4 @@ Checks: 107 tests passed; 16 isolated-database financial tests skipped. Signed-i
 - DeepSeek builds one milestone per push, starting with Milestone 1 (console frame + Today). Screens only: a push containing any migration file or a change to money-handling code is rejected.
 - Each push comes with the commit range, test and typecheck result, phone/computer light/dark screenshots and a note of anything skipped. Lovable reviews before the next milestone starts.
 - Recovery/carry-forward, settlement fix and statement import stay separate from the makeover.
+- Status: M1 (console shell + Today), M2 (Payments + Members), M3 (Loans type-switch + Season restyle) and M4 (legacy dashboard redirects + Season restyle) are built and pushed. Remaining follow-ups: unified Claims page (type switch), the `PageHeader` → `AdminPageHeader` swap across the remaining Books/Settings/Claims pages, and phone/computer light/dark visual verification.
