@@ -287,3 +287,22 @@ Checks: 107 tests passed; 16 isolated-database financial tests skipped. Signed-i
 - Applying 0035 also ran the pending journal entries `0033` (loan/emergency `v_cycle_id` fix — reviewed, intended) and `0034` (settle-via-savings rewrite — reviewed as unsafe).
 - `0036_restore_settle_loan_from_savings` immediately restored the `0004` definition of `settle_loan_from_savings`. No settlement ran in between. Do not re-apply the 0034 logic: the offset must be applied once, with the waived balance finalised only after the `savings_offset` repayment row passes the active-loan check.
 - Any pending journal entry is applied with the next migration, so never push an unreviewed migration file to main.
+
+## Pending for Lovable — 1 Jan 2027
+
+### 1. Settle-via-savings "repaid" path — still needs a correct fix + verification
+- Member-visible symptom: "Settle via Savings" takes the savings but the loan still shows as `approved` (not repaid/closed).
+- Migration `0034` (DeepSeek's rewrite) was reverted by `0036` as unsafe: it finalised `outstanding_balance`/`status` BEFORE inserting the `savings_offset` repayment row, so the repayment trigger could subtract the offset a second time (double-counting).
+- Correct approach (per the review): finalise `outstanding_balance`/`status` only AFTER the `savings_offset` repayment row is inserted, so the offset is applied exactly once. Verify against deeptask §2.2, especially "Repeat with savings greater than principal; the loan must close with no negative savings."
+- Do NOT re-apply `0034` as-is.
+
+### 2. Run the P0 integration tests (still 16 skipped)
+- `src/test/year-end-settlement.integration.test.ts` and `src/test/season-archive.integration.test.ts` require `YEAR_END_TEST_DB_ISOLATED=true` plus an isolated Supabase project with service/anon keys. This is the executive-trial gate before production use.
+
+### 3. Regenerate `src/integrations/supabase/types.ts`
+- After any migration that adds columns/functions (next recovery/carry-forward work will).
+
+### 4. Coming next (DeepSeek builds; migrations will follow for Lovable to apply)
+- Recovery + carry-forward debt handling: `debt_action` / `recovery_status` on `loans`; RPCs `hand_loan_to_recovery`, `record_loan_recovery`, `carry_forward_loan`; buttons in `LoanSettlementActions`; an admin recovery/carried-debt register.
+- Admin "Flows explained" guide page.
+- Member profit-share glimpse under Savings (member-scoped, labelled projected vs collected).
