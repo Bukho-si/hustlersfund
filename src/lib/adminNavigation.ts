@@ -31,7 +31,7 @@ const ALL_GROUPS: AdminNavGroup[] = [
     id: 'payments',
     label: 'Payments',
     items: [
-      { href: '/admin/verify', label: 'Verify payments', icon: FileCheck, module: 'verify', badgeKey: 'payments' },
+      { href: '/admin/payments', label: 'Verify payments', icon: FileCheck, module: 'verify', badgeKey: 'payments' },
     ],
   },
   {
@@ -100,6 +100,7 @@ export function getAdminNav(roles: AppRole[]): AdminNavGroup[] {
 
 const PARAM_ROUTES: Array<{ pattern: RegExp; module: AdminModule }> = [
   { pattern: /^\/admin\/emergency-event\/[^/]+$/, module: 'emergency_events' },
+  { pattern: /^\/admin\/members\/[^/]+$/, module: 'members' },
 ];
 
 /** Resolve a pathname to an AdminModule, handling parameterised routes. */

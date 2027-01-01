@@ -26,6 +26,8 @@ import OAuthConsent from "./pages/OAuthConsent";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import SuperAdminDashboard from "./pages/admin/SuperAdminDashboard";
 import AdminToday from "./pages/admin/AdminToday";
+import AdminPayments from "./pages/admin/AdminPayments";
+import AdminMemberDetail from "./pages/admin/AdminMemberDetail";
 import EmergencyAdminDashboard from "./pages/admin/EmergencyAdminDashboard";
 import AccidentAdminDashboard from "./pages/admin/AccidentAdminDashboard";
 import FuneralAdminDashboard from "./pages/admin/FuneralAdminDashboard";
@@ -100,6 +102,8 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/dashboard" element={<SuperAdminDashboard />} />
             <Route path="/admin/today" element={<AdminToday />} />
+            <Route path="/admin/payments" element={<AdminPayments />} />
+            <Route path="/admin/members/:memberId" element={<AdminMemberDetail />} />
             <Route path="/admin/emergency-dashboard" element={<EmergencyAdminDashboard />} />
             <Route path="/admin/accident-dashboard" element={<AccidentAdminDashboard />} />
             <Route path="/admin/funeral-dashboard" element={<FuneralAdminDashboard />} />

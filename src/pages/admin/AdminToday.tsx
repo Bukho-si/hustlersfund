@@ -27,7 +27,7 @@ export default function AdminToday() {
 
   const rows: Array<{ key: string; label: string; count: number; href: string; Icon: typeof FileCheck }> = [];
   if (canAccessModule('verify') && queues.paymentsToVerify > 0) {
-    rows.push({ key: 'payments', label: 'Payments awaiting verification', count: queues.paymentsToVerify, href: '/admin/verify', Icon: FileCheck });
+    rows.push({ key: 'payments', label: 'Payments awaiting verification', count: queues.paymentsToVerify, href: '/admin/payments', Icon: FileCheck });
   }
   if (canAccessModule('petrol_loans') || canAccessModule('personal_loans')) {
     const count = (canAccessModule('petrol_loans') ? queues.petrolApplications : 0)
