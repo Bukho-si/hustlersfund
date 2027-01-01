@@ -32,9 +32,10 @@ interface EmergencyEvent {
 
 interface EmergencyEventsFilteredProps {
   emergencyType: EmergencyType;
+  bare?: boolean;
 }
 
-export default function EmergencyEventsFiltered({ emergencyType }: EmergencyEventsFilteredProps) {
+export default function EmergencyEventsFiltered({ emergencyType, bare }: EmergencyEventsFilteredProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const { settings } = useContributionSettings();
@@ -149,9 +150,9 @@ export default function EmergencyEventsFiltered({ emergencyType }: EmergencyEven
     }
   };
 
-  return (
-    <AppLayout requireAdmin>
-      <AdminPageHeader
+  const content = (
+    <>
+      {!bare && <AdminPageHeader
         title={`${typeLabel} Events`}
         subtitle={`Manage ${emergencyType} emergency contributions`}
         showBack
@@ -199,7 +200,7 @@ export default function EmergencyEventsFiltered({ emergencyType }: EmergencyEven
             </DialogContent>
           </Dialog>
         }
-      />
+      />}
 
       <div className="space-y-3">
         {isLoading ? (
@@ -254,6 +255,8 @@ export default function EmergencyEventsFiltered({ emergencyType }: EmergencyEven
           ))
         )}
       </div>
-    </AppLayout>
+    </>
   );
+
+  return bare ? content : <AppLayout requireAdmin>{content}</AppLayout>;
 }

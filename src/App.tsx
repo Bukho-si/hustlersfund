@@ -27,6 +27,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminToday from "./pages/admin/AdminToday";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminMemberDetail from "./pages/admin/AdminMemberDetail";
+import AdminClaims from "./pages/admin/AdminClaims";
 import AdminMembers from "./pages/admin/AdminMembers";
 import AdminVerify from "./pages/admin/AdminVerify";
 import AdminLoans from "./pages/admin/AdminLoans";
@@ -98,6 +99,7 @@ const App = () => (
             <Route path="/admin/today" element={<AdminToday />} />
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/members/:memberId" element={<AdminMemberDetail />} />
+            <Route path="/admin/claims" element={<AdminClaims />} />
             <Route path="/admin/emergency-dashboard" element={<Navigate to="/admin/today" replace />} />
             <Route path="/admin/accident-dashboard" element={<Navigate to="/admin/today" replace />} />
             <Route path="/admin/funeral-dashboard" element={<Navigate to="/admin/today" replace />} />

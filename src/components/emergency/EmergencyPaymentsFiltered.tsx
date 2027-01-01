@@ -23,9 +23,10 @@ import { EmergencyType, getEmergencyTypeConfig } from '@/lib/emergencyTypes';
 
 interface EmergencyPaymentsFilteredProps {
   emergencyType: EmergencyType;
+  bare?: boolean;
 }
 
-export default function EmergencyPaymentsFiltered({ emergencyType }: EmergencyPaymentsFilteredProps) {
+export default function EmergencyPaymentsFiltered({ emergencyType, bare }: EmergencyPaymentsFilteredProps) {
   const [dues, setDues] = useState<EmergencyPayment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const typeLabel = getEmergencyTypeConfig(emergencyType).label;
@@ -68,9 +69,9 @@ export default function EmergencyPaymentsFiltered({ emergencyType }: EmergencyPa
   const unpaidDues = dues.filter(d => d.status === 'unpaid');
   const paidDues = dues.filter(d => d.status === 'paid');
 
-  return (
-    <AppLayout requireAdmin>
-      <AdminPageHeader title={`${typeLabel} Payments`} subtitle={`Track ${emergencyType} contribution payments`} showBack />
+  const content = (
+    <>
+      {!bare && <AdminPageHeader title={`${typeLabel} Payments`} subtitle={`Track ${emergencyType} contribution payments`} />}
 
       {isLoading ? (
         <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
@@ -138,6 +139,8 @@ export default function EmergencyPaymentsFiltered({ emergencyType }: EmergencyPa
           )}
         </div>
       )}
-    </AppLayout>
+    </>
   );
+
+  return bare ? content : <AppLayout requireAdmin>{content}</AppLayout>;
 }

@@ -7,14 +7,15 @@ import { EmergencyType, getEmergencyTypeConfig } from '@/lib/emergencyTypes';
 
 interface EmergencyReportsFilteredProps {
   emergencyType: EmergencyType;
+  bare?: boolean;
 }
 
-export default function EmergencyReportsFiltered({ emergencyType }: EmergencyReportsFilteredProps) {
+export default function EmergencyReportsFiltered({ emergencyType, bare }: EmergencyReportsFilteredProps) {
   const typeLabel = getEmergencyTypeConfig(emergencyType).label;
 
-  return (
-    <AppLayout requireAdmin>
-      <AdminPageHeader title={`${typeLabel} Reports`} subtitle={`${typeLabel} emergency analytics`} showBack />
+  const content = (
+    <>
+      {!bare && <AdminPageHeader title={`${typeLabel} Reports`} subtitle={`${typeLabel} emergency analytics`} />}
       <Card>
         <CardContent className="p-8 text-center">
           <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
@@ -24,6 +25,8 @@ export default function EmergencyReportsFiltered({ emergencyType }: EmergencyRep
           </p>
         </CardContent>
       </Card>
-    </AppLayout>
+    </>
   );
+
+  return bare ? content : <AppLayout requireAdmin>{content}</AppLayout>;
 }

@@ -93,13 +93,24 @@ export function getLoanHref(roles: AppRole[]): string {
   return '/admin/loans';
 }
 
+/** Role-aware claims landing page. */
+export function getClaimsHref(roles: AppRole[]): string {
+  const modules = getAllowedModules(roles);
+  if (modules.has('emergency_events')) return '/admin/claims';
+  if (modules.has('funeral_events')) return '/admin/funeral-events';
+  if (modules.has('accident_events')) return '/admin/accident-events';
+  return '/admin/claims';
+}
+
 /** Groups and items the given roles may see (union across roles). */
 export function getAdminNav(roles: AppRole[]): AdminNavGroup[] {
   const modules = getAllowedModules(roles);
   return ALL_GROUPS
     .map((group) => ({
       ...group,
-      href: group.id === 'loans' ? getLoanHref(roles) : group.href,
+      href: group.id === 'loans'
+        ? getLoanHref(roles)
+        : group.id === 'claims' ? getClaimsHref(roles) : group.href,
       items: group.items.filter((item) => modules.has(item.module)),
     }))
     .filter((group) => group.items.length > 0);

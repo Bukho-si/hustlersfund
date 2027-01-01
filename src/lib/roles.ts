@@ -90,6 +90,7 @@ export const ROUTE_MODULE_MAP: Record<string, AdminModule> = {
   '/admin/members': 'members',
   '/admin/verify': 'verify',
   '/admin/payments': 'verify',
+  '/admin/claims': 'emergency_events',
   '/admin/cycles': 'cycles',
   '/admin/petrol-loans': 'petrol_loans',
   '/admin/personal-loans': 'personal_loans',
