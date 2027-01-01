@@ -33,7 +33,8 @@ export function AdminBottomNav() {
         <div className="grid h-[68px]" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, 1fr)` }}>
           {primary.map((group) => {
             const Icon = group.icon;
-            const active = location.pathname === group.href;
+            const active = location.pathname === group.href
+              || group.items.some((i) => location.pathname === i.href || location.pathname.startsWith(`${i.href}/`));
             const badge = badgeFor(group.badgeKey);
             return (
               <Link

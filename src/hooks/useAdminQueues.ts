@@ -10,6 +10,7 @@ export interface AdminQueues {
   pendingMembers: number;
   pendingTransfers: number;
   isLoading: boolean;
+  error: unknown;
 }
 
 const PENDING_LOAN_STATUSES = ['pending', 'requested', 'under_review'] as const;
@@ -25,7 +26,7 @@ export function useAdminQueues(): AdminQueues {
   const canPersonal = canAccessModule('personal_loans');
   const canMembers = canAccessModule('members');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['admin-queues', userRoles.join(',')],
     queryFn: async () => {
       const counts: Record<string, number> = {};
@@ -80,5 +81,6 @@ export function useAdminQueues(): AdminQueues {
     pendingMembers: data?.pendingMembers ?? 0,
     pendingTransfers: data?.pendingTransfers ?? 0,
     isLoading,
+    error,
   };
 }

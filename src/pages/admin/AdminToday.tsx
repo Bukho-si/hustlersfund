@@ -35,7 +35,7 @@ export default function AdminToday() {
         ? `${activeSeason.label} · starts ${formatSastDate(activeSeason.start_date, true)}`
         : `${activeSeason.label} · no open week`;
 
-  const { data: recentActivity = [] } = useQuery({
+  const { data: recentActivity = [], isError: recentError } = useQuery({
     queryKey: ['admin-recent-activity'],
     queryFn: async () => {
       const { data } = await supabase
@@ -58,7 +58,14 @@ export default function AdminToday() {
     <AppLayout requireAdmin>
       <AdminPageHeader title="Today" subtitle="Your next actions." />
 
-      {queues.isLoading ? (
+      {queues.error ? (
+        <Card>
+          <CardContent className="p-8 text-center text-destructive">
+            <p className="font-medium">Couldn't load your tasks.</p>
+            <p className="text-sm mt-1">Please try again.</p>
+          </CardContent>
+        </Card>
+      ) : queues.isLoading ? (
         <Card><CardContent className="p-8 flex items-center justify-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading…</CardContent></Card>
       ) : !hasAttention ? (
         <Card>
@@ -131,7 +138,9 @@ export default function AdminToday() {
           <Card>
             <CardContent className="p-4">
               <p className="text-sm font-semibold mb-2">Recent activity</p>
-              {recentActivity.length === 0 ? (
+              {recentError ? (
+                <p className="text-xs text-destructive">Couldn't load recent activity.</p>
+              ) : recentActivity.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No recent activity.</p>
               ) : (
                 <div className="space-y-1.5">

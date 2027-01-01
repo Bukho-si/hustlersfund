@@ -43,7 +43,8 @@ export function AdminSidebar() {
       <nav className="flex-1 overflow-y-auto p-2">
         {groups.map((group) => {
           const Icon = group.icon;
-          const active = location.pathname === group.href;
+          const active = location.pathname === group.href
+            || group.items.some((i) => location.pathname === i.href || location.pathname.startsWith(`${i.href}/`));
           const badge = badgeFor(group.badgeKey);
           return (
             <Link
