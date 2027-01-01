@@ -42,8 +42,11 @@ interface LoanWithProfile {
 }
 
 export default function AdminLoans() {
-  const { user } = useAuth();
+  const { user, canAccessModule } = useAuth();
   const { toast } = useToast();
+  const canPetrol = canAccessModule('petrol_loans');
+  const canPersonal = canAccessModule('personal_loans');
+  const typeFilter = canPetrol && canPersonal ? null : canPetrol ? 'petrol' : 'personal';
   const [loans, setLoans] = useState<LoanWithProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -51,6 +54,7 @@ export default function AdminLoans() {
   const [activeTab, setActiveTab] = useState('pending');
   const [expandedLoanId, setExpandedLoanId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [loanType, setLoanType] = useState('all');
 
   useEffect(() => {
     fetchLoans();
@@ -93,10 +97,9 @@ export default function AdminLoans() {
   };
 
   const fetchLoans = async () => {
-    const { data, error } = await supabase
-      .from('loans')
-      .select('*')
-      .order('requested_at', { ascending: false });
+    let query = supabase.from('loans').select('*').order('requested_at', { ascending: false });
+    if (typeFilter) query = query.eq('type', typeFilter);
+    const { data, error } = await query;
 
     if (error) {
       console.error('Error fetching loans:', error);
@@ -190,9 +193,10 @@ export default function AdminLoans() {
     );
   };
 
-  const pendingLoans = loans.filter(l => l.status === 'pending' || l.status === 'requested' || l.status === 'under_review');
-  const activeLoans = loans.filter(l => (l.status === 'approved' || l.status === 'disbursed') && Number(l.outstanding_balance) > 0);
-  const historyLoans = loans.filter(l => !['pending', 'requested', 'under_review'].includes(l.status) && !((l.status === 'approved' || l.status === 'disbursed') && Number(l.outstanding_balance) > 0));
+  const visibleLoans = loans.filter(l => loanType === 'all' || l.type === loanType);
+  const pendingLoans = visibleLoans.filter(l => l.status === 'pending' || l.status === 'requested' || l.status === 'under_review');
+  const activeLoans = visibleLoans.filter(l => (l.status === 'approved' || l.status === 'disbursed') && Number(l.outstanding_balance) > 0);
+  const historyLoans = visibleLoans.filter(l => !['pending', 'requested', 'under_review'].includes(l.status) && !((l.status === 'approved' || l.status === 'disbursed') && Number(l.outstanding_balance) > 0));
 
   const handleRepaymentSuccess = () => {
     setRefreshTrigger(prev => prev + 1);
@@ -342,10 +346,18 @@ export default function AdminLoans() {
   return (
     <AppLayout requireAdmin>
       <PageHeader 
-        title="Loans Management" 
-        subtitle="Review and manage loan requests"
+        title="Loans" 
+        subtitle="Review and manage loan applications"
         showBack 
       />
+
+      {canPetrol && canPersonal && (
+        <div className="flex gap-1.5 mb-3">
+          <Button size="sm" variant={loanType === 'all' ? 'default' : 'outline'} onClick={() => setLoanType('all')}>All</Button>
+          <Button size="sm" variant={loanType === 'petrol' ? 'default' : 'outline'} onClick={() => setLoanType('petrol')}>Petrol</Button>
+          <Button size="sm" variant={loanType === 'personal' ? 'default' : 'outline'} onClick={() => setLoanType('personal')}>Personal</Button>
+        </div>
+      )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full mb-4">

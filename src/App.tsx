@@ -24,15 +24,9 @@ import OAuthConsent from "./pages/OAuthConsent";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import SuperAdminDashboard from "./pages/admin/SuperAdminDashboard";
 import AdminToday from "./pages/admin/AdminToday";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminMemberDetail from "./pages/admin/AdminMemberDetail";
-import EmergencyAdminDashboard from "./pages/admin/EmergencyAdminDashboard";
-import AccidentAdminDashboard from "./pages/admin/AccidentAdminDashboard";
-import FuneralAdminDashboard from "./pages/admin/FuneralAdminDashboard";
-import PetrolLoanDashboard from "./pages/admin/PetrolLoanDashboard";
-import PersonalLoanDashboard from "./pages/admin/PersonalLoanDashboard";
 import AdminMembers from "./pages/admin/AdminMembers";
 import AdminVerify from "./pages/admin/AdminVerify";
 import AdminLoans from "./pages/admin/AdminLoans";
@@ -100,15 +94,15 @@ const App = () => (
             
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/dashboard" element={<SuperAdminDashboard />} />
+            <Route path="/admin/dashboard" element={<Navigate to="/admin/today" replace />} />
             <Route path="/admin/today" element={<AdminToday />} />
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/members/:memberId" element={<AdminMemberDetail />} />
-            <Route path="/admin/emergency-dashboard" element={<EmergencyAdminDashboard />} />
-            <Route path="/admin/accident-dashboard" element={<AccidentAdminDashboard />} />
-            <Route path="/admin/funeral-dashboard" element={<FuneralAdminDashboard />} />
-            <Route path="/admin/petrol-dashboard" element={<PetrolLoanDashboard />} />
-            <Route path="/admin/personal-loan-dashboard" element={<PersonalLoanDashboard />} />
+            <Route path="/admin/emergency-dashboard" element={<Navigate to="/admin/today" replace />} />
+            <Route path="/admin/accident-dashboard" element={<Navigate to="/admin/today" replace />} />
+            <Route path="/admin/funeral-dashboard" element={<Navigate to="/admin/today" replace />} />
+            <Route path="/admin/petrol-dashboard" element={<Navigate to="/admin/petrol-loans" replace />} />
+            <Route path="/admin/personal-loan-dashboard" element={<Navigate to="/admin/personal-loans" replace />} />
             <Route path="/admin/members" element={<AdminMembers />} />
             <Route path="/admin/verify" element={<AdminVerify />} />
             <Route path="/admin/cycles" element={<AdminCycles />} />
