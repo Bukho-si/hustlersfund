@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -234,7 +234,7 @@ export default function AdminLoanManagement() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader
+      <AdminPageHeader
         title="Loan Management"
         subtitle="Centralized loan overview for all loan types"
         action={

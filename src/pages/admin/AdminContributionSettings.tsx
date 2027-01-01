@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -202,7 +202,7 @@ export default function AdminContributionSettings() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader
+      <AdminPageHeader
         title="Contribution Settings"
         subtitle="Manage all contribution amounts"
         action={

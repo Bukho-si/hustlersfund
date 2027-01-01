@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -211,7 +211,7 @@ export default function AdminMigrationValidation() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader
+      <AdminPageHeader
         title="Migration Validation"
         subtitle="Compare ledger records vs wallet transactions"
         showBack

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,7 +68,7 @@ export default function AdminBankReconciliation() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Bank Reconciliation" subtitle="Match bank statements to member payments" showBack />
+      <AdminPageHeader title="Bank Reconciliation" subtitle="Match bank statements to member payments" showBack />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>

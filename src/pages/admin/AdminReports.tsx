@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { RefreshCw, BarChart3 } from 'lucide-react';
@@ -51,7 +51,7 @@ export default function AdminReports() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader
+      <AdminPageHeader
         title="Financial Reports"
         subtitle="Live financial overview and statements"
         action={

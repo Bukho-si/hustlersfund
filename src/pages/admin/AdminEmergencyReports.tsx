@@ -1,12 +1,12 @@
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { BarChart3 } from 'lucide-react';
 
 export default function AdminEmergencyReports() {
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Emergency Reports" subtitle="View emergency fund analytics" showBack />
+      <AdminPageHeader title="Emergency Reports" subtitle="View emergency fund analytics" showBack />
       <Card>
         <CardContent className="p-8 text-center">
           <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />

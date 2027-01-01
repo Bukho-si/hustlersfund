@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -232,7 +232,7 @@ export default function AdminSettings() {
 
   return (
     <AppLayout>
-      <PageHeader 
+      <AdminPageHeader 
         title="Settings" 
         subtitle="Manage loan rates, petrol fund & request windows"
         showBack

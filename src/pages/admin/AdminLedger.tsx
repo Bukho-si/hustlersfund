@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { LedgerSummaryCards } from '@/components/reports/LedgerSummaryCards';
 import { LedgerTable } from '@/components/reports/LedgerTable';
@@ -30,7 +30,7 @@ export default function AdminLedger() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader
+      <AdminPageHeader
         title="Wallet & Ledger"
         subtitle="Member wallets and transaction history"
         showBack

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { csvRow } from '@/lib/csv';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -798,7 +798,7 @@ export default function AdminMembers() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Members" subtitle="Manage stokvel members" showBack action={
+      <AdminPageHeader title="Members" subtitle="Manage stokvel members" showBack action={
         <Button size="sm" onClick={() => setAddMemberOpen(true)} className="gap-1">
           <UserPlus className="h-4 w-4" />
           Add Member

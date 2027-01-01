@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -134,7 +134,7 @@ export default function AdminRoles() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Role Management" subtitle="Assign and manage admin roles" showBack />
+      <AdminPageHeader title="Role Management" subtitle="Assign and manage admin roles" showBack />
 
       {/* Assign Role Card */}
       <Card className="mb-4">

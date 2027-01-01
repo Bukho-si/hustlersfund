@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -180,7 +180,7 @@ export default function AdminVerify() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader 
+      <AdminPageHeader 
         title="Payment Management" 
         subtitle="Verify and manage member payments"
         showBack 

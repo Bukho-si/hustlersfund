@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { supabase } from '@/integrations/supabase/client';
@@ -70,7 +70,7 @@ export default function EmergencyPaymentsFiltered({ emergencyType }: EmergencyPa
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title={`${typeLabel} Payments`} subtitle={`Track ${emergencyType} contribution payments`} showBack />
+      <AdminPageHeader title={`${typeLabel} Payments`} subtitle={`Track ${emergencyType} contribution payments`} showBack />
 
       {isLoading ? (
         <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>

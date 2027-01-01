@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -178,7 +178,7 @@ export default function AdminEvents() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader 
+      <AdminPageHeader 
         title="Emergency Events" 
         subtitle="Manage emergency contributions"
         showBack

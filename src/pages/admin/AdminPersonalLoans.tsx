@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
@@ -49,7 +49,7 @@ export default function AdminPersonalLoans() {
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title="Personal Loans" subtitle="Multi-admin workflow board" showBack />
+      <AdminPageHeader title="Personal Loans" subtitle="Multi-admin workflow board" showBack />
 
       {fund && isLowBalance && (
         <PersonalFundLowBanner balance={fund.current_balance} threshold={fund.low_balance_threshold} />

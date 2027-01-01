@@ -1,5 +1,5 @@
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { AdminPageHeader } from '@/components/admin-shell/AdminPageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { BarChart3 } from 'lucide-react';
 
@@ -14,7 +14,7 @@ export default function EmergencyReportsFiltered({ emergencyType }: EmergencyRep
 
   return (
     <AppLayout requireAdmin>
-      <PageHeader title={`${typeLabel} Reports`} subtitle={`${typeLabel} emergency analytics`} showBack />
+      <AdminPageHeader title={`${typeLabel} Reports`} subtitle={`${typeLabel} emergency analytics`} showBack />
       <Card>
         <CardContent className="p-8 text-center">
           <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
