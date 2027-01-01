@@ -1,4 +1,9 @@
-# Year-end loan correction
+# Current priorities
+
+- [x] Review both admin makeover plans against the repository and save the combined way forward in `docs/ADMIN_UX_MAKEOVER_COMBINED_PLAN.md` for core-developer review.
+- [ ] Admin makeover implementation awaits agreement on the proposed foundation milestone and the role/parked-Claims decisions in the combined plan.
+
+## Earlier year-end and member work (historical checklist; use the combined plan for current priorities)
 
 - [x] Confirm and fix verified part payments hiding joining-fee and emergency remainders; retain pending-payment and weekly duplicate safeguards.
 - [x] Review the non-enrolled loan finding against the current category-based submission path; old direct-insert evidence is obsolete. The separate pending 0033 deployment remains outside this finding's code fix.
